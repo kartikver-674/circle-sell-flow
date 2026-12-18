@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeVisibility, validateListing } from "./listing";
+import { computeVisibility, defaultAttributes, validateListing } from "./listing";
 import type { CategoryDefinition, FieldDefinition } from "./types";
 
 function definition(fields: FieldDefinition[]): CategoryDefinition {
@@ -215,5 +215,15 @@ describe("common fields", () => {
     expect(Object.keys(errorsOf(result)).sort()).toEqual(
       ["common.city", "common.condition", "common.pincode", "common.priceInr", "common.title"],
     );
+  });
+});
+
+describe("defaultAttributes", () => {
+  it("starts the form with each field's default value, and nothing else", () => {
+    const sofa = definition([
+      { key: "material", type: "select", label: "Material", section: "S", required: true, config: {}, options: [{ value: "fabric", label: "Fabric" }] },
+      { key: "seating_capacity", type: "number", label: "Seating Capacity", section: "S", required: true, config: { min: 1, max: 12, defaultValue: 3 } },
+    ]);
+    expect(defaultAttributes(sofa)).toEqual({ seating_capacity: 3 });
   });
 });

@@ -60,6 +60,15 @@ export function computeVisibility(definition: CategoryDefinition, values: Attrib
   return visible;
 }
 
+// The answers a new form starts with: each field's default value, if it has one.
+export function defaultAttributes(definition: CategoryDefinition): Attributes {
+  const values: Attributes = {};
+  for (const field of definition.fields) {
+    if (field.config.defaultValue !== undefined) values[field.key] = field.config.defaultValue;
+  }
+  return values;
+}
+
 // "", null, [] and whitespace all mean "not answered", so they are dropped.
 function normalise(attributes: Attributes): Attributes {
   const out: Attributes = {};
