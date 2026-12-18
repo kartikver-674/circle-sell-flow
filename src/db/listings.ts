@@ -1,6 +1,7 @@
 // SQL for listings. Every value is a parameter; no string building.
 
-import type { Attributes, CommonFields } from "@/domain/listing";
+import type { Attributes, CommonFields, Condition } from "@/domain/listing";
+import type { CategoryDefinition } from "@/domain/types";
 import { jsonb, pool } from ".";
 
 export type NewListing = {
@@ -51,4 +52,43 @@ export async function insertListing(listing: NewListing, images: NewImage[]): Pr
   } finally {
     client.release();
   }
+}
+
+export type ListingRow = {
+  id: string;
+  title: string;
+  description: string;
+  priceInr: number;
+  condition: Condition;
+  city: string;
+  status: "live" | "sold" | "removed";
+  attributes: Attributes;
+  createdAt: Date;
+  sellerName: string;
+  categoryIcon: string | null;
+  definition: CategoryDefinition; // the version this listing was created with, not the latest
+};
+export type ListingImage = { url: string; position: number };
+
+export async function getListingRow(id: string): Promise<ListingRow | undefined> {
+  const { rows } = await pool.query<ListingRow>(
+    `SELECT l.id, l.title, l.description, l.price_inr AS "priceInr", l.condition, l.city, l.status,
+            l.attributes, l.created_at AS "createdAt",
+            s.name AS "sellerName", c.icon AS "categoryIcon", v.definition
+     FROM listings l
+     JOIN sellers s ON s.id = l.seller_id
+     JOIN categories c ON c.id = l.category_id
+     JOIN category_versions v ON v.id = l.category_version_id
+     WHERE l.id = $1`,
+    [id],
+  );
+  return rows[0];
+}
+
+export async function getListingImages(id: string): Promise<ListingImage[]> {
+  const { rows } = await pool.query<ListingImage>(
+    `SELECT url, position FROM listing_images WHERE listing_id = $1 ORDER BY position`,
+    [id],
+  );
+  return rows;
 }

@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import { getLatestVersion } from "@/db/categories";
-import { insertListing } from "@/db/listings";
+import { getListingImages, getListingRow, insertListing, type ListingImage, type ListingRow } from "@/db/listings";
 import { getDemoSellerId } from "@/db/sellers";
 import { validateListing } from "@/domain/listing";
 import { invalid, ServiceError } from "./errors";
@@ -45,4 +45,15 @@ export async function createListing(input: unknown): Promise<{ id: string }> {
     [], // photos arrive in build step 20
   );
   return { id };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// A listing as its page shows it, rendered with its own category version.
+// null for a malformed id, an unknown one, or a removed listing.
+export async function getListing(id: string): Promise<(ListingRow & { images: ListingImage[] }) | null> {
+  if (!UUID.test(id)) return null; // Postgres would reject it as a uuid; it cannot exist
+  const [row, images] = await Promise.all([getListingRow(id), getListingImages(id)]);
+  if (!row || row.status === "removed") return null;
+  return { ...row, images };
 }

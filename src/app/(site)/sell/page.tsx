@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { listSellableCategories } from "@/server/categories";
+
+export const metadata: Metadata = { title: "Sell an item · Sell flow" };
 
 // Step 1 of selling: pick a category. Only published categories appear, so a
 // category the admin publishes shows up here with no code change.
