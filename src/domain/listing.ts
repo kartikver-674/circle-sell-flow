@@ -7,6 +7,15 @@ import { fieldTypes } from "./field-types";
 import type { CategoryDefinition } from "./types";
 
 export const CONDITIONS = ["like_new", "good", "fair"] as const;
+export type Condition = (typeof CONDITIONS)[number];
+
+// Each grade says what it means, so sellers pick honestly and buyers know what
+// to expect. Shown on the sell form and the product page.
+export const CONDITION_INFO: Record<Condition, { label: string; description: string }> = {
+  like_new: { label: "Like new", description: "Barely used. No visible signs of wear." },
+  good: { label: "Good", description: "Light signs of use. Everything works." },
+  fair: { label: "Fair", description: "Clear signs of wear, or a fault described below." },
+};
 
 // What every listing has. Mirrors the CHECK constraints in schema.sql, so the
 // seller sees these errors as messages instead of a database failure.
@@ -14,6 +23,7 @@ export const commonSchema = z.object({
   title: z
     .string("Enter a title")
     .trim()
+    .min(1, "Enter a title")
     .min(5, "Title must be at least 5 characters")
     .max(80, "Title must be at most 80 characters"),
   description: z
@@ -30,11 +40,13 @@ export const commonSchema = z.object({
   city: z
     .string("Enter a city")
     .trim()
+    .min(1, "Enter a city")
     .min(2, "City must be at least 2 characters")
     .max(60, "City must be at most 60 characters"),
   pincode: z
     .string("Enter a pincode")
     .trim()
+    .min(1, "Enter a pincode")
     .regex(/^[1-9][0-9]{5}$/, "Pincode must be 6 digits and cannot start with 0"),
 });
 

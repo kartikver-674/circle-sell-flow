@@ -33,7 +33,7 @@ export function DynamicForm({ definition }: { definition: CategoryDefinition }) 
         <section key={`${section.title}-${i}`} className="flex flex-col gap-5">
           <h2>{section.title}</h2>
           {section.fields.map((field) => (
-            <DynamicField key={field.key} field={field} />
+            <FormField key={field.key} field={field} name={`attributes.${field.key}`} id={`field-${field.key}`} />
           ))}
         </section>
       ))}
@@ -41,17 +41,19 @@ export function DynamicForm({ definition }: { definition: CategoryDefinition }) 
   );
 }
 
-function DynamicField({ field }: { field: FieldDefinition }) {
-  const { control } = useFormContext<AttributesForm>();
+// One field: label, input, help text, pickup note and error, wired to the
+// surrounding form under `name`. Used for the category's fields and, with
+// fixed definitions, for the listing's common fields too.
+export function FormField({ field, name, id }: { field: FieldDefinition; name: string; id: string }) {
+  const { control } = useFormContext();
   const { Input, group } = fieldInputs[field.type];
-  const id = `field-${field.key}`;
   const helpId = `${id}-help`;
   const errorId = `${id}-error`;
 
   return (
     <Controller
       control={control}
-      name={`attributes.${field.key}`}
+      name={name}
       render={({ field: control, fieldState }) => {
         const error = fieldState.error?.message;
         const describedBy = [field.helpText && helpId, error && errorId].filter(Boolean).join(" ") || undefined;

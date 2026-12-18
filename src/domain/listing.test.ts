@@ -210,6 +210,15 @@ describe("common fields", () => {
     expect(errorsOf(result)).toEqual({ "common.priceInr": "Price must be in whole rupees" });
   });
 
+  it('says "Enter a title" for a blank title, not a length rule', () => {
+    const result = validateListing(phone, { common: { ...common, title: "   ", city: "", pincode: "" }, attributes });
+    expect(errorsOf(result)).toEqual({
+      "common.title": "Enter a title",
+      "common.city": "Enter a city",
+      "common.pincode": "Enter a pincode",
+    });
+  });
+
   it("reports missing common fields", () => {
     const result = validateListing(phone, { common: {}, attributes });
     expect(Object.keys(errorsOf(result)).sort()).toEqual(
