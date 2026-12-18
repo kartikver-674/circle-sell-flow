@@ -134,6 +134,25 @@ function fieldPayload(draft: Draft): { ok: true; body: object } | { ok: false; e
   };
 }
 
+type RuleChoices = { controllers: AttachedField[]; current: AttachedField | undefined; values: Option[] };
+
+// The fields that may control the one at `index` (Yes / No, Dropdown and
+// Single choice fields above it), the one the rule names, and its answers.
+function ruleChoices(fields: AttachedField[], index: number, rule: Draft["rule"]): RuleChoices {
+  const controllers = fields.filter((f, i) => i < index && fieldTypes[f.type]?.canControl);
+  const current = rule ? fields.find((f) => f.key === rule.field) : undefined;
+  if (current && !controllers.includes(current)) controllers.push(current); // keep a stale choice visible; publish checks flag it
+  const values: Option[] = !current
+    ? []
+    : current.type === "boolean"
+      ? [
+          { value: "true", label: "Yes" },
+          { value: "false", label: "No" },
+        ]
+      : (current.options ?? []);
+  return { controllers, current, values };
+}
+
 export function FieldDialog({
   mode,
   onClose,
@@ -208,20 +227,10 @@ function FieldForm({
   const spec = fieldTypes[draft.type];
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
 
-  // Controllers: Yes / No, Dropdown and Single choice fields above this one
-  // (a new field goes to the end, so every field is above it).
+  // A new field goes to the end, so every attached field is above it.
   const index = editing ? fields.findIndex((f) => f.fieldId === mode.field.fieldId) : fields.length;
-  const controllers = fields.filter((f, i) => i < index && fieldTypes[f.type]?.canControl);
-  const current = draft.rule && fields.find((f) => f.key === draft.rule!.field);
-  if (current && !controllers.includes(current)) controllers.push(current); // keep a stale choice visible; publish checks flag it
-  const controllerValues: Option[] = !current
-    ? []
-    : current.type === "boolean"
-      ? [
-          { value: "true", label: "Yes" },
-          { value: "false", label: "No" },
-        ]
-      : (current.options ?? []);
+  const choices = ruleChoices(fields, index, draft.rule);
+  const current = choices.current;
 
   const usedElsewhere = editing
     ? (library.find((l) => l.id === mode.field.fieldId)?.usedIn ?? []).filter((name) => name !== categoryName)
@@ -291,71 +300,14 @@ function FieldForm({
         <DialogDescription>Changes are saved to the draft. Sellers see them after you publish.</DialogDescription>
       </DialogHeader>
 
-      {/* ---- part 1: how the field sits in this category ---- */}
-      <fieldset className="flex flex-col gap-4 rounded-xl border p-4">
-        <legend className="px-1 text-sm font-semibold">In {categoryName}</legend>
-        <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-          <Row id="f-section" label="Section" error={errors.section}>
-            <Input
-              id="f-section"
-              list="f-sections"
-              className="h-11 md:h-9"
-              value={draft.section}
-              onChange={(e) => set({ section: e.target.value })}
-              {...invalidProps("f-section", errors.section)}
-            />
-            <datalist id="f-sections">
-              {sections.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
-          </Row>
-          <label className="flex h-11 items-center gap-2 text-sm md:h-9">
-            <Switch checked={draft.isRequired} onCheckedChange={(isRequired) => set({ isRequired })} />
-            Required
-          </label>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Row id="f-rule-field" label="Show this field" error={errors["visibleWhen.field"]}>
-            <select
-              id="f-rule-field"
-              className={nativeSelect}
-              value={draft.rule?.field ?? ""}
-              onChange={(e) => set({ rule: e.target.value ? { field: e.target.value, value: "" } : null })}
-            >
-              <option value="">Always</option>
-              {controllers.map((c) => (
-                <option key={c.key} value={c.key}>
-                  When {c.label} is…
-                </option>
-              ))}
-            </select>
-          </Row>
-          {draft.rule && (
-            <Row id="f-rule-value" label={`${current?.label ?? "That field"} is`} error={errors["visibleWhen.value"]}>
-              <select
-                id="f-rule-value"
-                className={nativeSelect}
-                value={draft.rule.value}
-                onChange={(e) => set({ rule: { field: draft.rule!.field, value: e.target.value } })}
-                {...invalidProps("f-rule-value", errors["visibleWhen.value"])}
-              >
-                <option value="">Choose…</option>
-                {controllerValues.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </Row>
-          )}
-        </div>
-        {controllers.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            To show this field only sometimes, put a Yes / No, Dropdown or Single choice field above it.
-          </p>
-        )}
-      </fieldset>
+      <RuleEditor
+        categoryName={categoryName}
+        draft={draft}
+        set={set}
+        errors={errors}
+        sections={sections}
+        choices={choices}
+      />
 
       {/* ---- part 2: the field itself ---- */}
       <fieldset className="flex flex-col gap-4 rounded-xl border p-4">
@@ -420,38 +372,12 @@ function FieldForm({
           </Row>
         </div>
 
-        {spec.settings.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {spec.settings.map((key) => {
-              const setting = SETTINGS[key];
-              const id = `f-${key}`;
-              const error = errors[`config.${key}`];
-              if (setting.kind === "boolean") {
-                return (
-                  <label key={key} className="flex h-11 items-center gap-2 self-end text-sm md:h-9">
-                    <Switch
-                      checked={draft.settings[key] === true}
-                      onCheckedChange={(on) => set({ settings: { ...draft.settings, [key]: on } })}
-                    />
-                    {setting.label}
-                  </label>
-                );
-              }
-              return (
-                <Row key={key} id={id} label={setting.label} optional error={error}>
-                  <Input
-                    id={id}
-                    className="h-11 md:h-9"
-                    inputMode={setting.kind === "number" ? "decimal" : undefined}
-                    value={typeof draft.settings[key] === "string" ? (draft.settings[key] as string) : ""}
-                    onChange={(e) => set({ settings: { ...draft.settings, [key]: e.target.value } })}
-                    {...invalidProps(id, error)}
-                  />
-                </Row>
-              );
-            })}
-          </div>
-        )}
+        <SettingsFields
+          keys={spec.settings}
+          values={draft.settings}
+          onChange={(settings) => set({ settings })}
+          errors={errors}
+        />
 
         {spec.hasOptions && (
           <OptionsEditor
@@ -525,6 +451,139 @@ function FieldForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+// Part 1: how the field sits in this category. Section, required, and the
+// rule that shows it.
+function RuleEditor({
+  categoryName,
+  draft,
+  set,
+  errors,
+  sections,
+  choices,
+}: {
+  categoryName: string;
+  draft: Draft;
+  set: (patch: Partial<Draft>) => void;
+  errors: Errors;
+  sections: string[];
+  choices: RuleChoices;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-4 rounded-xl border p-4">
+      <legend className="px-1 text-sm font-semibold">In {categoryName}</legend>
+      <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+        <Row id="f-section" label="Section" error={errors.section}>
+          <Input
+            id="f-section"
+            list="f-sections"
+            className="h-11 md:h-9"
+            value={draft.section}
+            onChange={(e) => set({ section: e.target.value })}
+            {...invalidProps("f-section", errors.section)}
+          />
+          <datalist id="f-sections">
+            {sections.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
+        </Row>
+        <label className="flex h-11 items-center gap-2 text-sm md:h-9">
+          <Switch checked={draft.isRequired} onCheckedChange={(isRequired) => set({ isRequired })} />
+          Required
+        </label>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Row id="f-rule-field" label="Show this field" error={errors["visibleWhen.field"]}>
+          <select
+            id="f-rule-field"
+            className={nativeSelect}
+            value={draft.rule?.field ?? ""}
+            onChange={(e) => set({ rule: e.target.value ? { field: e.target.value, value: "" } : null })}
+          >
+            <option value="">Always</option>
+            {choices.controllers.map((c) => (
+              <option key={c.key} value={c.key}>
+                When {c.label} is…
+              </option>
+            ))}
+          </select>
+        </Row>
+        {draft.rule && (
+          <Row id="f-rule-value" label={`${choices.current?.label ?? "That field"} is`} error={errors["visibleWhen.value"]}>
+            <select
+              id="f-rule-value"
+              className={nativeSelect}
+              value={draft.rule.value}
+              onChange={(e) => set({ rule: { field: draft.rule!.field, value: e.target.value } })}
+              {...invalidProps("f-rule-value", errors["visibleWhen.value"])}
+            >
+              <option value="">Choose…</option>
+              {choices.values.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </Row>
+        )}
+      </div>
+      {choices.controllers.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          To show this field only sometimes, put a Yes / No, Dropdown or Single choice field above it.
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+// The settings this field's type declares in the registry, so a new type
+// brings its own settings here with no change to this file.
+function SettingsFields({
+  keys,
+  values,
+  onChange,
+  errors,
+}: {
+  keys: readonly SettingKey[];
+  values: Draft["settings"];
+  onChange: (settings: Draft["settings"]) => void;
+  errors: Errors;
+}) {
+  if (keys.length === 0) return null;
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {keys.map((key) => {
+        const setting = SETTINGS[key];
+        const id = `f-${key}`;
+        const error = errors[`config.${key}`];
+        if (setting.kind === "boolean") {
+          return (
+            <label key={key} className="flex h-11 items-center gap-2 self-end text-sm md:h-9">
+              <Switch
+                checked={values[key] === true}
+                onCheckedChange={(on) => onChange({ ...values, [key]: on })}
+              />
+              {setting.label}
+            </label>
+          );
+        }
+        return (
+          <Row key={key} id={id} label={setting.label} optional error={error}>
+            <Input
+              id={id}
+              className="h-11 md:h-9"
+              inputMode={setting.kind === "number" ? "decimal" : undefined}
+              value={typeof values[key] === "string" ? (values[key] as string) : ""}
+              onChange={(e) => onChange({ ...values, [key]: e.target.value })}
+              {...invalidProps(id, error)}
+            />
+          </Row>
+        );
+      })}
+    </div>
   );
 }
 
