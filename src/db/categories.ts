@@ -108,13 +108,15 @@ export async function deleteAttachment(categoryId: number, fieldId: number): Pro
   await pool.query(`DELETE FROM category_fields WHERE category_id = $1 AND field_id = $2`, [categoryId, fieldId]);
 }
 
-// Labels of fields in this category whose rule names `key` as their controller.
+// Labels of the other fields in this category whose rule names `key` as
+// their controller. The field itself is excluded by key, not label: two
+// fields can share a label.
 export async function findDependents(categoryId: number, key: string): Promise<string[]> {
   const { rows } = await pool.query<{ label: string }>(
     `SELECT f.label
      FROM category_fields cf
      JOIN fields f ON f.id = cf.field_id
-     WHERE cf.category_id = $1 AND cf.visible_when ->> 'field' = $2
+     WHERE cf.category_id = $1 AND cf.visible_when ->> 'field' = $2 AND f.key <> $2
      ORDER BY cf.position`,
     [categoryId, key],
   );

@@ -1,11 +1,10 @@
 // The one error type services throw on purpose. Route handlers turn `code`
-// into a status: NOT_FOUND 404, CONFLICT 409, VALIDATION_FAILED and
-// DEFINITION_INVALID 422. Anything else is a bug and becomes a 500.
+// into a status (see http.ts). Anything else is a bug and becomes a 500.
 
 import type { z } from "zod";
 import type { Problem } from "@/domain/definition";
 
-export type ServiceErrorCode = "NOT_FOUND" | "CONFLICT" | "VALIDATION_FAILED" | "DEFINITION_INVALID";
+export type ServiceErrorCode = "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT" | "VALIDATION_FAILED" | "DEFINITION_INVALID";
 
 export type ServiceErrorDetails = {
   fields?: Record<string, string>; // input path -> message, for the form

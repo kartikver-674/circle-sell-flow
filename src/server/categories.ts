@@ -137,7 +137,7 @@ export async function updateAttachment(categoryId: number, fieldId: number, inpu
 export async function removeField(categoryId: number, fieldId: number): Promise<void> {
   const current = await getAttachment(categoryId, fieldId);
   if (!current) throw new ServiceError("NOT_FOUND", "That field is not in this category.");
-  const dependents = (await findDependents(categoryId, current.key)).filter((label) => label !== current.label);
+  const dependents = await findDependents(categoryId, current.key);
   if (dependents.length > 0) {
     throw new ServiceError(
       "CONFLICT",
