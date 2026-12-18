@@ -161,10 +161,9 @@ const CATEGORIES: { name: string; icon: string; fields: Attach[] }[] = [
 ];
 
 // ---- nine listings (SEED.md section 5) ----
-// Photos: upload them to the Cloudinary folder "seed/" and add them as
-//   images: [{ url: "https://res.cloudinary.com/<cloud>/image/upload/v.../seed/name.jpg", publicId: "seed/name" }]
-// The first is the cover. Without images a listing shows a placeholder.
-// Listing 3 stays without photos on purpose.
+// Photos: one free-licence (Unsplash) photo per listing, uploaded by hand to
+// the Cloudinary folder "seed/". The first image is the cover. Listing 3 has
+// none on purpose, to show the placeholder.
 
 type SeedListing = {
   category: string;
@@ -178,11 +177,13 @@ const LISTINGS: SeedListing[] = [
     category: "Mobile Phone",
     common: { title: "Apple iPhone 13, 128 GB, Midnight", priceInr: 31500, condition: "good", pincode: "560034" },
     attributes: { brand: "Apple", model: "iPhone 13", storage: "128_gb", ram: "4_gb", battery_health: 86, original_box: true, accessories: ["cable"], under_warranty: false },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618068/seed/1-iphone.jpg", publicId: "seed/1-iphone" }],
   },
   {
     category: "Mobile Phone",
     common: { title: "Samsung Galaxy S25, 256 GB", priceInr: 52000, condition: "like_new", pincode: "560102" },
     attributes: { brand: "Samsung", model: "Galaxy S25", storage: "256_gb", ram: "12_gb", original_box: true, accessories: ["charger", "cable", "case_or_bag"], under_warranty: true, warranty_expiry: "2027-04-15" },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618070/seed/2-galaxy.jpg", publicId: "seed/2-galaxy" }],
   },
   {
     category: "Mobile Phone",
@@ -193,31 +194,37 @@ const LISTINGS: SeedListing[] = [
     category: "Laptop",
     common: { title: "MacBook Air M2, 8 GB, 256 GB", priceInr: 58000, condition: "good", pincode: "560038" },
     attributes: { brand: "Apple", model: "MacBook Air 13 (2022)", processor: "Apple M2", ram: "8_gb", storage: "256_gb", graphics_type: "integrated", purchase_year: 2023, battery_health: 91, accessories: ["charger"], under_warranty: false },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618071/seed/4-macbook-air.jpg", publicId: "seed/4-macbook-air" }],
   },
   {
     category: "Laptop",
     common: { title: "Lenovo Legion Slim 5, RTX 4060, 16 GB", priceInr: 82000, condition: "like_new", pincode: "560066" },
     attributes: { brand: "Lenovo", model: "Legion Slim 5", processor: "AMD Ryzen 7 7840HS", ram: "16_gb", storage: "1_tb", graphics_type: "dedicated", graphics_model: "NVIDIA GeForce RTX 4060", purchase_year: 2024, accessories: ["charger", "case_or_bag"], under_warranty: true, warranty_expiry: "2027-05-20" },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618073/seed/5-legion.jpg", publicId: "seed/5-legion" }],
   },
   {
     category: "Laptop",
     common: { title: "Dell Latitude 5420, i5, 16 GB", priceInr: 24500, condition: "fair", pincode: "560001" },
     attributes: { brand: "Dell", model: "Latitude 5420", processor: "Intel Core i5-1145G7", ram: "16_gb", storage: "512_gb", graphics_type: "integrated", purchase_year: 2021, battery_health: 68, under_warranty: false, known_issues: "Battery lasts about two hours. A few keys are shiny." },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618074/seed/6-dell-latitude.jpg", publicId: "seed/6-dell-latitude" }],
   },
   {
     category: "Sofa",
     common: { title: "3-seater fabric sofa, grey", priceInr: 12000, condition: "good", pincode: "560037" },
     attributes: { material: "fabric", seating_capacity: 3, pet_friendly: true, length_cm: 200, depth_cm: 85, height_cm: 80 },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618076/seed/7-grey-sofa.jpg", publicId: "seed/7-grey-sofa" }],
   },
   {
     category: "Sofa",
     common: { title: "Leather recliner, single seat", priceInr: 18500, condition: "like_new", pincode: "560103" },
     attributes: { material: "leather", seating_capacity: 1, pet_friendly: false, length_cm: 95, depth_cm: 100, height_cm: 105 },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618078/seed/8-leather-recliner.jpg", publicId: "seed/8-leather-recliner" }],
   },
   {
     category: "Sofa",
     common: { title: "L-shaped sectional, 5 seats", priceInr: 22000, condition: "fair", pincode: "560078" },
     attributes: { material: "leatherette", seating_capacity: 5, length_cm: 260, depth_cm: 160, height_cm: 85, known_issues: "Peeling on one armrest." },
+    images: [{ url: "https://res.cloudinary.com/gan1gptm/image/upload/v1797618080/seed/9-sectional.jpg", publicId: "seed/9-sectional" }],
   },
 ];
 
