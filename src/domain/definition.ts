@@ -88,6 +88,12 @@ export function checkDefinition(definition: CategoryDefinition): Problem[] {
 
     const rule = field.visibleWhen;
     if (!rule) return;
+    // Rules are stored JSON, so check the operator even though the type says "eq".
+    const op: string = rule.op;
+    if (op !== "eq") {
+      report(`The rule on ${field.label} uses "${op}". Only "equals" rules are supported.`);
+      return;
+    }
     if (rule.field === field.key) {
       report(`${field.label} cannot depend on itself.`);
       return;

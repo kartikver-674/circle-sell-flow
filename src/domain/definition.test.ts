@@ -116,6 +116,13 @@ describe("checkDefinition: rules", () => {
     ]);
   });
 
+  it('rejects a rule whose operator is not "eq"', () => {
+    const expiry = { ...warrantyExpiry, visibleWhen: { field: "under_warranty", op: "neq", value: true } };
+    expect(checkDefinition(definition([underWarranty, expiry as unknown as FieldDefinition]))).toEqual([
+      { fieldKey: "warranty_expiry", message: 'The rule on Warranty Expiry Date uses "neq". Only "equals" rules are supported.' },
+    ]);
+  });
+
   it("rejects a field that depends on itself", () => {
     const selfish = field({ ...brand, visibleWhen: { field: "brand", op: "eq", value: "x" } });
     expect(checkDefinition(definition([selfish]))).toEqual([
