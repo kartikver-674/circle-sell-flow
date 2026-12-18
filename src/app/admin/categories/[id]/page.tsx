@@ -28,7 +28,7 @@ export default async function CategoryBuilderPage({ params }: PageProps<"/admin/
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8">
-      <Link href="/admin" className="flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/admin" className="-my-3 flex h-11 items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground">
         <ChevronLeft className="size-4" aria-hidden />
         Categories
       </Link>

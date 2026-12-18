@@ -9,10 +9,10 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="flex flex-1 flex-col">
       <header className="border-b bg-card">
         <nav className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
-          <Link href="/admin" className="font-semibold">
+          <Link href="/admin" className="flex h-11 items-center font-semibold">
             Admin
           </Link>
-          <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
+          <Link href="/" className="flex h-11 items-center text-sm text-muted-foreground hover:text-foreground">
             View site
           </Link>
         </nav>

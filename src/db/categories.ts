@@ -153,9 +153,11 @@ export async function getLatestVersion(categoryId: number): Promise<VersionRow |
   return rows[0];
 }
 
-export async function getLatestVersionBySlug(slug: string): Promise<VersionRow | undefined> {
-  const { rows } = await pool.query<VersionRow>(
-    `SELECT v.id, v.version, v.definition, v.published_at AS "publishedAt"
+// categoryName is the category's current name; the definition keeps the name
+// it had when that version was published.
+export async function getLatestVersionBySlug(slug: string): Promise<(VersionRow & { categoryName: string }) | undefined> {
+  const { rows } = await pool.query<VersionRow & { categoryName: string }>(
+    `SELECT v.id, v.version, v.definition, v.published_at AS "publishedAt", c.name AS "categoryName"
      FROM category_versions v
      JOIN categories c ON c.id = v.category_id
      WHERE c.slug = $1

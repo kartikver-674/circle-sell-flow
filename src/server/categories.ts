@@ -259,7 +259,9 @@ export async function publishCategory(
 
 // ---- what sellers get ----
 
-export async function getPublishedForm(slug: string): Promise<{ versionId: number; definition: CategoryDefinition } | null> {
+export async function getPublishedForm(
+  slug: string,
+): Promise<{ versionId: number; definition: CategoryDefinition; categoryName: string } | null> {
   const latest = await getLatestVersionBySlug(slug);
-  return latest ? { versionId: latest.id, definition: latest.definition } : null;
+  return latest ? { versionId: latest.id, definition: latest.definition, categoryName: latest.categoryName } : null;
 }

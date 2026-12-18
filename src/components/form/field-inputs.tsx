@@ -21,6 +21,9 @@ export type FieldInputProps = {
   inputRef: (element: HTMLElement | null) => void; // lets the form focus the first invalid field
   invalid: boolean;
   describedBy?: string;
+  // Phone keyboard and autofill hints, for fields with a fixed meaning (pincode, city).
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  autoComplete?: string;
 };
 
 // group: the input is several controls (radio, checkbox), so it is labelled
@@ -54,6 +57,7 @@ function common(props: FieldInputProps) {
     onBlur: props.onBlur,
     "aria-invalid": props.invalid || undefined,
     "aria-describedby": props.describedBy,
+    autoComplete: props.autoComplete,
   };
 }
 
@@ -64,6 +68,7 @@ function TextInput(props: FieldInputProps) {
       {...common(props)}
       ref={inputRef}
       className="h-11 md:h-9"
+      inputMode={props.inputMode}
       value={asText(value)}
       onChange={(e) => onChange(e.target.value)}
       placeholder={field.config.placeholder}
@@ -115,8 +120,8 @@ function NumberInput(props: FieldInputProps) {
         ref={inputRef}
         className="h-11 md:h-9"
         type="text"
-        inputMode={field.config.integer ? "numeric" : "decimal"}
-        autoComplete="off"
+        inputMode={props.inputMode ?? (field.config.integer ? "numeric" : "decimal")}
+        autoComplete={props.autoComplete ?? "off"}
         value={text}
         onChange={(e) => {
           setText(e.target.value);

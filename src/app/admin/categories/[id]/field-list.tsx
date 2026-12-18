@@ -87,7 +87,7 @@ export function FieldList({
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <button
                       type="button"
-                      className="self-start text-left font-medium underline-offset-4 hover:underline"
+                      className="self-start text-left font-medium underline-offset-4 hover:underline max-md:-my-2.5 max-md:py-2.5"
                       onClick={() => openDialog({ kind: "edit", field })}
                     >
                       {field.label}

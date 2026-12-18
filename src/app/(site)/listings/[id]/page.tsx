@@ -37,7 +37,7 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
       {posted === "1" && (
         <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-accent p-4 text-accent-foreground">
           <p className="font-medium">Your listing is live.</p>
-          <Link href="/sell" className="text-sm underline underline-offset-4">
+          <Link href="/sell" className="-my-3 flex h-11 items-center text-sm underline underline-offset-4">
             Sell another item
           </Link>
         </div>

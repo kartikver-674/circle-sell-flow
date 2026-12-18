@@ -9,7 +9,7 @@ import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { computeVisibility, type Attributes } from "@/domain/listing";
 import type { CategoryDefinition, FieldDefinition } from "@/domain/types";
-import { fieldInputs } from "./field-inputs";
+import { fieldInputs, type FieldInputProps } from "./field-inputs";
 
 export type AttributesForm = { attributes: Attributes };
 
@@ -44,7 +44,19 @@ export function DynamicForm({ definition }: { definition: CategoryDefinition }) 
 // One field: label, input, help text, pickup note and error, wired to the
 // surrounding form under `name`. Used for the category's fields and, with
 // fixed definitions, for the listing's common fields too.
-export function FormField({ field, name, id }: { field: FieldDefinition; name: string; id: string }) {
+export function FormField({
+  field,
+  name,
+  id,
+  inputMode,
+  autoComplete,
+}: {
+  field: FieldDefinition;
+  name: string;
+  id: string;
+  inputMode?: FieldInputProps["inputMode"];
+  autoComplete?: string;
+}) {
   const { control } = useFormContext();
   const { Input, group } = fieldInputs[field.type];
   const helpId = `${id}-help`;
@@ -74,6 +86,8 @@ export function FormField({ field, name, id }: { field: FieldDefinition; name: s
             inputRef={control.ref}
             invalid={Boolean(error)}
             describedBy={describedBy}
+            inputMode={inputMode}
+            autoComplete={autoComplete}
           />
         );
         const notes = (

@@ -57,7 +57,7 @@ export function AddFieldDialog({
           </DialogDescription>
         </DialogHeader>
         <Input
-          className="h-11 md:h-9"
+          className="h-11 shrink-0 md:h-9"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search fields"

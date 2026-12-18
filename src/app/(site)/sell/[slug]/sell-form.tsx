@@ -63,7 +63,7 @@ function listingResolver(definition: CategoryDefinition): Resolver<SellValues, u
   };
 }
 
-export function SellForm({ definition }: { definition: CategoryDefinition }) {
+export function SellForm({ definition, categoryName }: { definition: CategoryDefinition; categoryName: string }) {
   const resolver = useMemo(() => listingResolver(definition), [definition]);
   const form = useForm<SellValues, unknown, ValidListing>({
     defaultValues: {
@@ -150,8 +150,14 @@ export function SellForm({ definition }: { definition: CategoryDefinition }) {
           <ConditionField />
           <FormField field={DESCRIPTION} name="common.description" id="field-common-description" />
           <div className="grid gap-5 sm:grid-cols-2">
-            <FormField field={CITY} name="common.city" id="field-common-city" />
-            <FormField field={PINCODE} name="common.pincode" id="field-common-pincode" />
+            <FormField field={CITY} name="common.city" id="field-common-city" autoComplete="address-level2" />
+            <FormField
+              field={PINCODE}
+              name="common.pincode"
+              id="field-common-pincode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+            />
           </div>
         </section>
 
@@ -169,6 +175,7 @@ export function SellForm({ definition }: { definition: CategoryDefinition }) {
         <Review
           listing={review}
           definition={definition}
+          categoryName={categoryName}
           status={status}
           posting={posting}
           onEdit={backToForm}
@@ -212,6 +219,7 @@ function StatusMessage({ status }: { status: Status }) {
 function Review({
   listing,
   definition,
+  categoryName,
   status,
   posting,
   onEdit,
@@ -219,6 +227,7 @@ function Review({
 }: {
   listing: ValidListing;
   definition: CategoryDefinition;
+  categoryName: string;
   status: Status;
   posting: boolean;
   onEdit: () => void;
@@ -236,7 +245,7 @@ function Review({
       </div>
 
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-        <p className="text-sm text-muted-foreground">{definition.category.name}</p>
+        <p className="text-sm text-muted-foreground">{categoryName}</p>
         <p className="text-xl font-semibold">{common.title}</p>
         <p className="text-2xl font-semibold tracking-tight">₹{common.priceInr.toLocaleString("en-IN")}</p>
         <p className="text-sm">
