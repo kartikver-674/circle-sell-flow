@@ -8,7 +8,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <div className="flex flex-1 flex-col">
       <header className="border-b bg-card">
-        <nav className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
+        <nav className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4">
           <Link href="/admin" className="font-semibold">
             Admin
           </Link>
