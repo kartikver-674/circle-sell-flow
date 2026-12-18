@@ -21,6 +21,7 @@ import {
   insertVersion,
   listCategories,
   listPublishedCategories,
+  listPublishedCategoriesWithCounts,
   setPositions,
   updateAttachmentRow,
   updateCategoryRow,
@@ -103,6 +104,11 @@ export async function updateCategory(id: number, input: unknown): Promise<void> 
 
 export async function listSellableCategories(): Promise<CategoryRow[]> {
   return listPublishedCategories();
+}
+
+// The same categories, with how many live listings each has (homepage tiles).
+export async function listCategoriesWithCounts(): Promise<(CategoryRow & { listingCount: number })[]> {
+  return listPublishedCategoriesWithCounts();
 }
 
 // ---- the draft ----

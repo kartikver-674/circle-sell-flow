@@ -48,6 +48,20 @@ export async function listPublishedCategories(): Promise<CategoryRow[]> {
   return rows;
 }
 
+// Published categories with their number of live listings, for the homepage tiles.
+export async function listPublishedCategoriesWithCounts(): Promise<(CategoryRow & { listingCount: number })[]> {
+  const { rows } = await pool.query<CategoryRow & { listingCount: number }>(
+    `SELECT c.id, c.slug, c.name, c.icon, count(l.id) AS "listingCount"
+     FROM categories c
+     LEFT JOIN listings l ON l.category_id = c.id AND l.status = 'live'
+     WHERE EXISTS (SELECT 1 FROM category_versions v WHERE v.category_id = c.id)
+     GROUP BY c.id
+     ORDER BY c.id -- creation order: a new category joins at the end
+    `,
+  );
+  return rows;
+}
+
 export async function countListings(categoryId: number): Promise<number> {
   const { rows } = await pool.query<{ n: number }>(
     `SELECT count(*) AS n FROM listings WHERE category_id = $1`,
