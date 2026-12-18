@@ -92,3 +92,32 @@ export async function getListingImages(id: string): Promise<ListingImage[]> {
   );
   return rows;
 }
+
+export type ListingCard = {
+  id: string;
+  title: string;
+  priceInr: number;
+  condition: Condition;
+  city: string;
+  categoryName: string;
+  categoryIcon: string | null;
+  coverUrl: string | null;
+};
+
+// Live listings, newest first, optionally in one category. Uses the feed
+// indexes on (status, created_at, id) and (category_id, status, created_at, id).
+export async function listListingCards(categorySlug: string | null, limit: number): Promise<ListingCard[]> {
+  const { rows } = await pool.query<ListingCard>(
+    `SELECT l.id, l.title, l.price_inr AS "priceInr", l.condition, l.city,
+            c.name AS "categoryName", c.icon AS "categoryIcon",
+            (SELECT i.url FROM listing_images i WHERE i.listing_id = l.id ORDER BY i.position LIMIT 1) AS "coverUrl"
+     FROM listings l
+     JOIN categories c ON c.id = l.category_id
+     WHERE l.status = 'live'
+       AND ($1::text IS NULL OR l.category_id = (SELECT id FROM categories WHERE slug = $1))
+     ORDER BY l.created_at DESC, l.id DESC
+     LIMIT $2`,
+    [categorySlug, limit],
+  );
+  return rows;
+}

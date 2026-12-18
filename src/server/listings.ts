@@ -4,7 +4,15 @@
 
 import { z } from "zod";
 import { getLatestVersion } from "@/db/categories";
-import { getListingImages, getListingRow, insertListing, type ListingImage, type ListingRow } from "@/db/listings";
+import {
+  getListingImages,
+  getListingRow,
+  insertListing,
+  listListingCards,
+  type ListingCard,
+  type ListingImage,
+  type ListingRow,
+} from "@/db/listings";
 import { getDemoSellerId } from "@/db/sellers";
 import { validateListing } from "@/domain/listing";
 import { invalid, ServiceError } from "./errors";
@@ -56,4 +64,10 @@ export async function getListing(id: string): Promise<(ListingRow & { images: Li
   const [row, images] = await Promise.all([getListingRow(id), getListingImages(id)]);
   if (!row || row.status === "removed") return null;
   return { ...row, images };
+}
+
+// ponytail: the newest 60 only, no paging. Add "load more" with keyset paging
+// on (created_at, id) once there are more listings than fit on one page.
+export async function listLatestListings(categorySlug: string | null): Promise<ListingCard[]> {
+  return listListingCards(categorySlug, 60);
 }
