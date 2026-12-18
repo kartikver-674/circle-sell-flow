@@ -15,7 +15,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         <nav className="mx-auto flex h-[52px] w-full max-w-[1240px] items-center gap-4 px-4 md:px-6">
           <Link href="/admin" className="flex items-center gap-2 text-[15px] font-bold text-white">
             <LogoMark className="size-[22px]" ring="var(--nav-foreground)" />
-            {BRAND} <span className="font-medium text-[#c9bfb5]">admin</span>
+            {BRAND} <span className="font-medium text-[#a9ada8]">admin</span>
           </Link>
           <div className="ml-3 flex flex-1 gap-1">
             <Link
@@ -28,7 +28,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           </div>
           <Link
             href="/"
-            className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#4a403b] px-3 text-[13px] font-medium text-nav-foreground hover:bg-nav-active"
+            className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#3a3d3b] px-3 text-[13px] font-medium text-nav-foreground hover:bg-nav-active"
           >
             <span className="max-sm:sr-only">View site</span>
             <ExternalLink className="size-3.5" aria-hidden />

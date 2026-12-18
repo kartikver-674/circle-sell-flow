@@ -104,46 +104,46 @@
   --control-height: 3rem; /* 48px inputs */
 }
 
-/* ---- the admin: Xmatix-style chrome ---- */
+/* ---- the admin: Xmatix-style layout in the seller's palette ---- */
 .theme-admin {
   --font-body: var(--font-archivo);
   --font-display: var(--font-archivo);
   --font-code: var(--font-plex-mono);
 
-  --background: #faf7f3;
-  --foreground: #211c19;
-  --text-2: #4a423d;
+  --background: #f4f2ec;
+  --foreground: #16181a;
+  --text-2: #3f423f;
   --card: #ffffff;
-  --card-foreground: #211c19;
+  --card-foreground: #16181a;
   --popover: #ffffff;
-  --popover-foreground: #211c19;
-  --secondary: #f2ebe3;
-  --secondary-foreground: #211c19;
-  --muted: #f2ebe3;
-  --muted-foreground: #7a716b;
-  --band: #f2ebe3; /* section band */
-  --border: #e2d9ce;
-  --divider: #ede5dc; /* row divider */
-  --input: #e2d9ce;
+  --popover-foreground: #16181a;
+  --secondary: #ece9e1;
+  --secondary-foreground: #16181a;
+  --muted: #ece9e1;
+  --muted-foreground: #5f625e;
+  --band: #ece9e1; /* section band */
+  --border: #e3e0d7;
+  --divider: #efece4; /* row divider */
+  --input: #d9d5ca; /* input border, switch off */
   --control: #ffffff;
 
-  --primary: #a34b2a; /* Publish, icon tiles */
+  --primary: #1f5c45; /* Publish, icon tiles, Required switch */
   --primary-foreground: #ffffff;
-  --accent: #f7e7df;
-  --accent-foreground: #a34b2a;
-  --ring: #a34b2a;
-  --nav: #241f1d;
-  --nav-active: #3a322e;
-  --nav-foreground: #ede6df;
-  --success: #2f6f63;
-  --success-tint: #e9f2ef;
-  --success-ink: #24564d;
-  --warning: #b4791f;
+  --accent: #e2ece6;
+  --accent-foreground: #1f5c45;
+  --ring: #1f5c45;
+  --nav: #16181a;
+  --nav-active: #2b2e2c;
+  --nav-foreground: #e9eae6;
+  --success: #1f5c45; /* Live pill, rule pill, success notice */
+  --success-tint: #eef5d6;
+  --success-ink: #1f5c45;
+  --warning: #b4791f; /* Unpublished changes */
   --warning-tint: #f9f0df;
   --warning-ink: #7a5214;
   --destructive: #a33a2a;
   --error-border: #a33a2a;
-  --error-bg: #fbeeeb;
+  --error-bg: #fff6f3;
 
   --radius: 9px; /* controls; cards use rounded-[12px] */
   --button-radius: 9px;

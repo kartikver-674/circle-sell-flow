@@ -39,7 +39,7 @@ export default async function AdminCategoriesPage() {
                 <li key={category.id}>
                   <Link
                     href={`/admin/categories/${category.id}`}
-                    className="flex items-center gap-3 px-3.5 py-3 transition-colors outline-none hover:bg-[#fdfbf8] focus-visible:bg-band"
+                    className="flex items-center gap-3 px-3.5 py-3 transition-colors outline-none hover:bg-background/50 focus-visible:bg-band"
                   >
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary" aria-hidden>
                       <CategoryIcon name={category.icon} className="size-5" strokeWidth={1.8} />

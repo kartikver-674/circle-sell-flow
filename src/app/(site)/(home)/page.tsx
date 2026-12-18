@@ -11,7 +11,10 @@ import { listCategoriesWithCounts } from "@/server/categories";
 import { listLatestListings } from "@/server/listings";
 
 // Tile backgrounds, by position, so a new category needs no code.
-const TILE_COLOURS = ["bg-[#e2ece6]", "bg-[#ece7db]", "bg-[#e9e4ee]"];
+const TILE_COLOURS = ["bg-[#e2ece6]", "bg-[#ece7db]", "bg-[#e9e4ee]", "bg-[#f1e4d6]"];
+// Columns by count, so the tiles fill whole rows: up to 3 sit in one row; 4 are 2×2 on phones and a row of 4 from md.
+// ponytail: past 4 the last row can be short; pick counts per layout when the catalogue grows.
+const tileColumns = (n: number) => (n <= 3 ? ["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-3"][n] : "grid-cols-2 md:grid-cols-4");
 
 // The grade pill on each card's photo.
 const GRADE_COLOURS: Record<Condition, string> = {
@@ -48,13 +51,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
 
         {categories.length > 0 && (
-          <ul className="grid flex-[1_1_420px] grid-cols-3 gap-3" aria-label="Browse by category">
+          <ul className={cn("grid flex-[1_1_420px] gap-3", tileColumns(categories.length))} aria-label="Browse by category">
             {categories.map((c, i) => (
               <li key={c.id}>
                 <Link
                   href={`/?category=${c.slug}`}
                   className={cn(
-                    "flex min-h-[132px] flex-col gap-3.5 rounded-[20px] p-3.5 transition-shadow outline-none hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 md:p-[18px]",
+                    "flex h-full min-h-[132px] flex-col gap-3.5 rounded-[20px] p-3.5 transition-shadow outline-none hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 md:p-[18px]",
                     TILE_COLOURS[i % TILE_COLOURS.length],
                   )}
                 >
