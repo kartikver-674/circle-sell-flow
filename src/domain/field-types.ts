@@ -78,10 +78,19 @@ function optionLabel(value: unknown, field: FieldDefinition): string {
   return field.options?.find((o) => o.value === value)?.label ?? String(value);
 }
 
-// "86%" but "3 seats": symbols attach, words get a space.
-function withUnit(text: string, unit?: string): string {
+// Indian digit grouping (12,400 and 10,00,000), but not for four digits, so a
+// year reads "2021", not "2,021".
+const numberFormat = new Intl.NumberFormat("en-IN", { useGrouping: "min2", maximumFractionDigits: 20 });
+
+// "86%" but "3 seats": symbols attach, words get a space. Exactly 1 of a word
+// unit drops its plural "s": "1 seat".
+// ponytail: only a plain trailing "s" is dropped ("seats", "years"); units like
+// "inches" stay plural. Add a singular form to the unit setting if that matters.
+function withUnit(text: string, unit: string | undefined, value: unknown): string {
   if (!unit) return text;
-  return /^[a-z]/i.test(unit) ? `${text} ${unit}` : `${text}${unit}`;
+  if (!/^[a-z]/i.test(unit)) return `${text}${unit}`;
+  const singular = value === 1 && /[^se]s$/i.test(unit) ? unit.slice(0, -1) : unit;
+  return `${text} ${singular}`;
 }
 
 // Dates are calendar dates ("2027-04-15"), not moments: format in UTC so the
@@ -117,7 +126,7 @@ export const fieldTypes: Record<FieldType, FieldTypeSpec> = {
     canControl: false,
     toSchema: numberSchema,
     format: (value, field) =>
-      withUnit(typeof value === "number" ? value.toLocaleString("en-IN") : String(value), field.config.unit),
+      withUnit(typeof value === "number" ? numberFormat.format(value) : String(value), field.config.unit, value),
   },
   select: {
     label: "Dropdown",

@@ -119,6 +119,18 @@ describe("format", () => {
 
   it("groups digits the Indian way", () => {
     expect(fieldTypes.number.format(1000000, field("number"))).toBe("10,00,000");
+    expect(fieldTypes.number.format(12400, field("number"))).toBe("12,400");
+  });
+
+  it("does not group four-digit numbers, so years read as years", () => {
+    expect(fieldTypes.number.format(2021, field("number"))).toBe("2021");
+  });
+
+  it("uses the singular of a word unit for exactly 1", () => {
+    const seats = field("number", { config: { unit: "seats" } });
+    expect(fieldTypes.number.format(1, seats)).toBe("1 seat");
+    expect(fieldTypes.number.format(5, seats)).toBe("5 seats");
+    expect(fieldTypes.number.format(1, field("number", { config: { unit: "cm" } }))).toBe("1 cm");
   });
 
   it("joins multiselect labels", () => {
