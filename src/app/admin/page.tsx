@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { ChevronRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { listCategoriesForAdmin, type AdminCategory } from "@/server/categories";
+import { listCategoriesForAdmin } from "@/server/categories";
+import { CategoryStatus } from "./category-status";
 import { NewCategoryForm } from "./new-category-form";
 
 export default async function AdminCategoriesPage() {
@@ -41,7 +41,10 @@ export default async function AdminCategoriesPage() {
                     {plural(category.fieldCount, "field")} · {plural(category.listingCount, "listing")}
                   </span>
                 </span>
-                <Status category={category} />
+                <CategoryStatus
+                  latestVersion={category.latestVersion}
+                  hasUnpublishedChanges={category.hasUnpublishedChanges}
+                />
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               </Link>
             </li>
@@ -49,16 +52,6 @@ export default async function AdminCategoriesPage() {
         </ul>
       )}
     </main>
-  );
-}
-
-function Status({ category }: { category: AdminCategory }) {
-  if (category.latestVersion === null) return <Badge variant="secondary">Draft</Badge>;
-  return (
-    <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
-      <Badge>Live · v{category.latestVersion}</Badge>
-      {category.hasUnpublishedChanges && <Badge variant="outline">Unpublished changes</Badge>}
-    </span>
   );
 }
 

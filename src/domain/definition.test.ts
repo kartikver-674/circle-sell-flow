@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDefinition, checkDefinition, type AttachedField } from "./definition";
+import { buildDefinition, checkDefinition, describeRule, type AttachedField } from "./definition";
 import type { CategoryDefinition, FieldDefinition } from "./types";
 
 const category = { id: 1, slug: "mobile-phone", name: "Mobile Phone" };
@@ -197,5 +197,24 @@ describe("checkDefinition: fields", () => {
   it("reports every problem at once", () => {
     const storage = field({ key: "storage", type: "select", label: "Storage", options: [] });
     expect(checkDefinition(definition([warrantyExpiry, underWarranty, storage]))).toHaveLength(2);
+  });
+});
+
+describe("describeRule", () => {
+  const fields = [underWarranty, graphics];
+
+  it("names the controller and says Yes or No for a Yes / No field", () => {
+    expect(describeRule({ field: "under_warranty", op: "eq", value: true }, fields)).toBe("Shown when Under Warranty is Yes");
+    expect(describeRule({ field: "under_warranty", op: "eq", value: false }, fields)).toBe("Shown when Under Warranty is No");
+  });
+
+  it("uses the option's label, not its stored value", () => {
+    expect(describeRule({ field: "graphics_type", op: "eq", value: "dedicated" }, fields)).toBe("Shown when Graphics Card is Dedicated");
+  });
+
+  it("says so when the controller is not in the category", () => {
+    expect(describeRule({ field: "colour", op: "eq", value: "red" }, fields)).toBe(
+      'Shown when "colour" is red (that field is not in this category)',
+    );
   });
 });

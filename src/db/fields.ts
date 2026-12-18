@@ -32,3 +32,20 @@ export async function updateFieldRow(id: number, field: FieldInput): Promise<voi
     [id, field.label, field.helpText, jsonb(field.options), jsonb(field.config), field.verifyAtPickup],
   );
 }
+
+export type LibraryField = { id: number; key: string; type: FieldInput["type"]; label: string; usedIn: string[] };
+
+// Every field with the names of the categories it is attached to, for the
+// "Add field" picker ("Used in: Mobile Phone, Laptop").
+export async function listFieldsWithUsage(): Promise<LibraryField[]> {
+  const { rows } = await pool.query<LibraryField>(
+    `SELECT f.id, f.key, f.type, f.label,
+            COALESCE(array_agg(c.name ORDER BY c.name) FILTER (WHERE c.id IS NOT NULL), '{}') AS "usedIn"
+     FROM fields f
+     LEFT JOIN category_fields cf ON cf.field_id = f.id
+     LEFT JOIN categories c ON c.id = cf.category_id
+     GROUP BY f.id
+     ORDER BY f.label`,
+  );
+  return rows;
+}

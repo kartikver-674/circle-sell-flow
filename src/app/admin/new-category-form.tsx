@@ -8,8 +8,8 @@ import { Label } from "@/components/ui/label";
 
 type Errors = { name?: string; icon?: string; form?: string };
 
-// Creates a draft category. Fields are added in its builder; sellers see it
-// only after it is published.
+// Creates a draft category and opens its builder. Sellers see it only after
+// it is published.
 export function NewCategoryForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -28,9 +28,8 @@ export function NewCategoryForm() {
         body: JSON.stringify({ name, icon }),
       });
       if (response.ok) {
-        setName("");
-        setIcon("");
-        router.refresh(); // re-read the list from the server
+        const { id } = await response.json();
+        router.push(`/admin/categories/${id}`); // next: add its fields
         return;
       }
       const { error } = await response.json();

@@ -2,7 +2,7 @@
 
 import { validateFieldInput, type FieldInput } from "@/domain/field-input";
 import { isPgError, UNIQUE_VIOLATION } from "@/db";
-import { getField, insertField, updateFieldRow } from "@/db/fields";
+import { getField, insertField, listFieldsWithUsage, updateFieldRow, type LibraryField } from "@/db/fields";
 import { invalid, ServiceError } from "./errors";
 
 function validate(input: unknown): FieldInput {
@@ -40,4 +40,8 @@ export async function updateField(id: number, input: unknown): Promise<void> {
   if (Object.keys(locked).length > 0) throw invalid(locked);
 
   await updateFieldRow(id, field);
+}
+
+export async function listLibrary(): Promise<LibraryField[]> {
+  return listFieldsWithUsage();
 }
