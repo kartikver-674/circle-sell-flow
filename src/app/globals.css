@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Look and feel. Three decisions, all here:
+  - Accent: one deep green (hue 165). Used for primary actions, focus rings and
+    the active state only. Everything else is warm neutral (hue 90), so the
+    accent stays rare enough to mean "do this".
+  - Radius: 0.75rem. Softer than the 0.625rem default; suits product cards.
+  - Type scale: four steps, set on h1/h2/h3 below. Body text is 16px on phones
+    (inputs below 16px make iOS zoom in on focus).
+  Light mode only. Dark mode is not in scope.
+*/
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* warm neutrals */
+  --background: oklch(0.985 0.004 90);
+  --foreground: oklch(0.21 0.008 90);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.008 90);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.008 90);
+  --secondary: oklch(0.955 0.006 90);
+  --secondary-foreground: oklch(0.27 0.008 90);
+  --muted: oklch(0.955 0.006 90);
+  --muted-foreground: oklch(0.52 0.01 90);
+  --border: oklch(0.91 0.008 90);
+  --input: oklch(0.88 0.008 90);
+
+  /* the accent: deep green */
+  --primary: oklch(0.45 0.09 165);
+  --primary-foreground: oklch(0.99 0.01 165);
+  --accent: oklch(0.955 0.03 165);
+  --accent-foreground: oklch(0.36 0.08 165);
+  --ring: oklch(0.6 0.1 165);
+
+  --destructive: oklch(0.56 0.2 27);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-base text-foreground;
+  }
+  /* the type scale */
+  h1 {
+    @apply text-2xl font-semibold tracking-tight md:text-3xl;
+  }
+  h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+  h3 {
+    @apply text-base font-medium;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
