@@ -32,6 +32,11 @@ export async function updateCategoryRow(id: number, name: string, icon: string |
   return rowCount ?? 0;
 }
 
+export async function listCategories(): Promise<CategoryRow[]> {
+  const { rows } = await pool.query<CategoryRow>(`SELECT id, slug, name, icon FROM categories ORDER BY name`);
+  return rows;
+}
+
 // What a seller can pick: categories with at least one published version.
 export async function listPublishedCategories(): Promise<CategoryRow[]> {
   const { rows } = await pool.query<CategoryRow>(

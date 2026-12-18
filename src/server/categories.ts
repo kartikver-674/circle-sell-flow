@@ -19,6 +19,7 @@ import {
   insertAttachment,
   insertCategory,
   insertVersion,
+  listCategories,
   listPublishedCategories,
   setPositions,
   updateAttachmentRow,
@@ -198,6 +199,36 @@ export async function getBuilderView(categoryId: number): Promise<BuilderView> {
     hasUnpublishedChanges: changed,
     listingCount,
   };
+}
+
+// ---- what the admin's category list shows ----
+
+export type AdminCategory = CategoryRow & {
+  latestVersion: number | null; // null: never published (a draft)
+  hasUnpublishedChanges: boolean;
+  fieldCount: number;
+  listingCount: number;
+};
+
+// ponytail: a few queries per category, run in parallel. Fine for tens of
+// categories; batch into one query per table if the list grows to hundreds.
+export async function listCategoriesForAdmin(): Promise<AdminCategory[]> {
+  const categories = await listCategories();
+  return Promise.all(
+    categories.map(async (category) => {
+      const [{ rows, latest, changed }, listingCount] = await Promise.all([
+        buildDraft(category),
+        countListings(category.id),
+      ]);
+      return {
+        ...category,
+        latestVersion: latest?.version ?? null,
+        hasUnpublishedChanges: changed,
+        fieldCount: rows.length,
+        listingCount,
+      };
+    }),
+  );
 }
 
 // ---- publish ----
