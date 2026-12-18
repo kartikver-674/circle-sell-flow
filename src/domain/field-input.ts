@@ -17,6 +17,12 @@ export function optionValueFrom(label: string): string {
     .replace(/^_+|_+$/g, "");
 }
 
+// A new field's key, suggested from its label until the admin edits it:
+// "Shutter Count" -> "shutter_count". Fixed once the field is saved.
+export function fieldKeyFrom(label: string): string {
+  return optionValueFrom(label).slice(0, 40).replace(/_+$/, "");
+}
+
 const optionSchema = z.object({
   value: z.string("Every option needs a value").trim().min(1, "Every option needs a value").max(60, "Option values must be at most 60 characters"),
   label: z.string("Every option needs a label").trim().min(1, "Every option needs a label").max(60, "Option labels must be at most 60 characters"),

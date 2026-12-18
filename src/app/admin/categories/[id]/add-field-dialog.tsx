@@ -15,10 +15,12 @@ export function AddFieldDialog({
   categoryId,
   library,
   section,
+  onCreateNew,
 }: {
   categoryId: number;
   library: LibraryField[]; // fields not yet in this category
   section: string; // new fields join the last section; the admin can change it
+  onCreateNew: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -41,7 +43,7 @@ export function AddFieldDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button className="h-11 md:h-9">
+        <Button id="add-field" className="h-11 md:h-9">
           <Plus aria-hidden />
           Add field
         </Button>
@@ -93,6 +95,21 @@ export function AddFieldDialog({
             </li>
           ))}
         </ul>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+          <span className="text-sm text-muted-foreground">Not in the library?</span>
+          <Button
+            variant="outline"
+            className="h-11 md:h-9"
+            onClick={() => {
+              setOpen(false);
+              setQuery("");
+              onCreateNew();
+            }}
+          >
+            <Plus aria-hidden />
+            Create a new field
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );

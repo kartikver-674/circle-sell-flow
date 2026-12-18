@@ -46,7 +46,7 @@ export default async function CategoryBuilderPage({ params }: PageProps<"/admin/
         </div>
       </header>
 
-      <FieldList categoryId={category.id} fields={view.fields} library={library} />
+      <FieldList categoryId={category.id} categoryName={category.name} fields={view.fields} library={library} />
     </main>
   );
 }

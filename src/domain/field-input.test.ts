@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { optionValueFrom, validateFieldInput } from "./field-input";
+import { FIELD_KEY, fieldKeyFrom, optionValueFrom, validateFieldInput } from "./field-input";
 
 const storage = {
   key: "storage",
@@ -119,5 +119,13 @@ describe("optionValueFrom", () => {
     expect(optionValueFrom("1 TB")).toBe("1_tb");
     expect(optionValueFrom("Case or bag")).toBe("case_or_bag");
     expect(optionValueFrom("  Leather (genuine)  ")).toBe("leather_genuine");
+  });
+});
+
+describe("fieldKeyFrom", () => {
+  it("suggests a valid key from a label", () => {
+    expect(fieldKeyFrom("Shutter Count")).toBe("shutter_count");
+    expect(fieldKeyFrom("Lens Included?")).toBe("lens_included");
+    expect(FIELD_KEY.test(fieldKeyFrom("A very long label that goes on and on past forty characters"))).toBe(true);
   });
 });

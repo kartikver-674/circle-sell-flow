@@ -92,7 +92,7 @@ function TextareaInput(props: FieldInputProps) {
 // seller typed, so "85." does not lose its dot while they are typing "85.5".
 const NUMBER = /^-?(\d+\.?\d*|\.\d+)$/;
 
-function toFormValue(text: string): number | string {
+export function toFormValue(text: string): number | string {
   const trimmed = text.trim();
   if (trimmed === "") return "";
   return NUMBER.test(trimmed) ? Number(trimmed) : trimmed;

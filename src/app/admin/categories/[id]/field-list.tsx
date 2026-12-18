@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { describeRule, type AttachedField } from "@/domain/definition";
@@ -8,20 +9,36 @@ import { fieldTypes } from "@/domain/field-types";
 import type { LibraryField } from "@/db/fields";
 import { useAdminAction } from "../../use-admin-action";
 import { AddFieldDialog } from "./add-field-dialog";
+import { FieldDialog, type DialogMode } from "./field-dialog";
 
 // The category's draft: its fields in order, grouped by section. Every change
 // is saved straight away and the page re-reads from the server; nothing
 // reaches sellers until the category is published.
 export function FieldList({
   categoryId,
+  categoryName,
   fields,
   library,
 }: {
   categoryId: number;
+  categoryName: string;
   fields: AttachedField[];
   library: LibraryField[];
 }) {
   const { run, pending, error } = useAdminAction();
+  const [dialog, setDialog] = useState<DialogMode | null>(null);
+  // The dialog is opened from the list, not by a Radix trigger, so remember
+  // what opened it and give focus back there when it closes.
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const openDialog = (mode: DialogMode) => {
+    setOpener(document.activeElement as HTMLElement | null);
+    setDialog(mode);
+  };
+  const returnFocus = () => {
+    const target = opener?.isConnected ? opener : document.getElementById("add-field");
+    target?.focus();
+  };
+  const lastSection = fields.at(-1)?.section ?? "Details";
   const base = `/api/admin/categories/${categoryId}`;
 
   function move(index: number, by: -1 | 1) {
@@ -45,7 +62,8 @@ export function FieldList({
         <AddFieldDialog
           categoryId={categoryId}
           library={library.filter((l) => !fields.some((f) => f.fieldId === l.id))}
-          section={fields.at(-1)?.section ?? "Details"}
+          section={lastSection}
+          onCreateNew={() => openDialog({ kind: "create" })}
         />
       </div>
 
@@ -67,7 +85,13 @@ export function FieldList({
               {group.items.map(({ field, index }) => (
                 <li key={field.fieldId} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-medium">{field.label}</span>
+                    <button
+                      type="button"
+                      className="self-start text-left font-medium underline-offset-4 hover:underline"
+                      onClick={() => openDialog({ kind: "edit", field })}
+                    >
+                      {field.label}
+                    </button>
                     <span className="text-sm text-muted-foreground">
                       {fieldTypes[field.type]?.label ?? field.type} · <code className="text-xs">{field.key}</code>
                     </span>
@@ -84,6 +108,15 @@ export function FieldList({
                       />
                       Required
                     </label>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-11 md:size-8"
+                      aria-label={`Edit ${field.label}`}
+                      onClick={() => openDialog({ kind: "edit", field })}
+                    >
+                      <Pencil />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -121,6 +154,16 @@ export function FieldList({
           </div>
         ))
       )}
+      <FieldDialog
+        mode={dialog}
+        onClose={() => setDialog(null)}
+        returnFocus={returnFocus}
+        categoryId={categoryId}
+        categoryName={categoryName}
+        fields={fields}
+        library={library}
+        defaultSection={lastSection}
+      />
     </section>
   );
 }
