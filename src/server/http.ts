@@ -10,6 +10,7 @@ const STATUS: Record<ServiceErrorCode, number> = {
   DEFINITION_CHANGED: 409,
   VALIDATION_FAILED: 422,
   DEFINITION_INVALID: 422,
+  UNAVAILABLE: 503,
 };
 
 // Every error has the same body: { error: { code, message, fields?, problems? } }

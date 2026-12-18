@@ -160,13 +160,17 @@ const CATEGORIES: { name: string; icon: string; fields: Attach[] }[] = [
   },
 ];
 
-// ---- nine listings (SEED.md section 5), no photos yet: cards and pages show
-// a placeholder. Listing 3 is meant to stay without photos. ----
+// ---- nine listings (SEED.md section 5) ----
+// Photos: upload them to the Cloudinary folder "seed/" and add them as
+//   images: [{ url: "https://res.cloudinary.com/<cloud>/image/upload/v.../seed/name.jpg", publicId: "seed/name" }]
+// The first is the cover. Without images a listing shows a placeholder.
+// Listing 3 stays without photos on purpose.
 
 type SeedListing = {
   category: string;
   common: { title: string; priceInr: number; condition: "like_new" | "good" | "fair"; pincode: string };
   attributes: Record<string, unknown>;
+  images?: { url: string; publicId: string }[];
 };
 
 const LISTINGS: SeedListing[] = [
@@ -254,6 +258,7 @@ async function seed() {
       ...published.get(listing.category),
       common: { ...listing.common, city: "Bengaluru" },
       attributes: listing.attributes,
+      images: listing.images ?? [],
     });
   }
   console.log(`created ${LISTINGS.length} listings`);

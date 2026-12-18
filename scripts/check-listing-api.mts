@@ -71,6 +71,13 @@ async function main() {
   check(r.status === 201, "a sellerId in the body -> 201", `status ${r.status}`);
   if (r.status === 201) check((await stored(r.data.id)).sellerId === demoSeller, "  ...and the server chose the seller, not the body");
 
+  r = await post({ ...valid, images: [{ url: "https://example.com/listings/abc.jpg", publicId: "listings/abc" }] });
+  check(r.status === 422 && r.data.error.fields.images === "Photos must be uploaded through this site.", "a photo URL on another site -> 422");
+
+  const nine = Array.from({ length: 9 }, (_, i) => ({ url: `https://res.cloudinary.com/x/image/upload/listings/${i}.jpg`, publicId: `listings/${i}` }));
+  r = await post({ ...valid, images: nine });
+  check(r.status === 400, "nine photos, more than the 8 allowed -> 400");
+
   r = await post({ ...valid, definitionVersion: 0 });
   check(r.status === 409 && r.data.error.code === "DEFINITION_CHANGED", "an out-of-date definitionVersion -> 409");
 

@@ -10,7 +10,8 @@ export type ServiceErrorCode =
   | "CONFLICT"
   | "DEFINITION_CHANGED" // the seller's form is older than the category's latest version
   | "VALIDATION_FAILED"
-  | "DEFINITION_INVALID";
+  | "DEFINITION_INVALID"
+  | "UNAVAILABLE"; // a feature that is not configured, such as photo upload without its keys
 
 export type ServiceErrorDetails = {
   fields?: Record<string, string>; // input path -> message, for the form

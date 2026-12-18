@@ -1,10 +1,11 @@
 "use client";
 
-// The sell form: the listing's common fields, then the category's own fields,
-// then a review of exactly what will be posted.
+// The sell form: the listing's common fields, the category's own fields and
+// photos, then a review of exactly what will be posted.
 // One React Hook Form; its resolver is the same validateListing the server
 // runs, so the browser and the server can never disagree about the rules.
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
@@ -14,10 +15,24 @@ import { DynamicForm, FormField } from "@/components/form/dynamic-form";
 import { SpecList } from "@/components/spec-list";
 import { CONDITIONS, CONDITION_INFO, defaultAttributes, validateListing, type Attributes, type CommonFields } from "@/domain/listing";
 import type { CategoryDefinition, FieldDefinition } from "@/domain/types";
+import { PhotoPicker, type Photo } from "./photo-picker";
 
 type SellValues = { common: Record<string, unknown>; attributes: Attributes };
 type ValidListing = { common: CommonFields; attributes: Attributes };
-type Status = { kind: "invalid" } | { kind: "changed"; message: string } | { kind: "failed"; message: string } | null;
+type Status =
+  | { kind: "invalid" }
+  | { kind: "photos" } // review was held back by photos; the message is worked out live
+  | { kind: "changed"; message: string }
+  | { kind: "failed"; message: string }
+  | null;
+
+// Why photos stop the seller from reviewing, if they do. Worked out from the
+// photos each time, so the message goes away as soon as the problem does.
+function photoProblem(photos: Photo[]): string | null {
+  if (photos.some((p) => p.status === "uploading")) return "Wait for your photos to finish uploading.";
+  if (photos.some((p) => p.status === "failed")) return "Remove the photos that failed to upload, then add them again.";
+  return null;
+}
 
 // Move the seller's focus (and view) to a heading after the screen changes.
 function focusHeading(id: string) {
@@ -80,8 +95,10 @@ export function SellForm({ definition, categoryName }: { definition: CategoryDef
   const [posting, setPosting] = useState(false);
   // The validated listing being reviewed; null while the seller is on the form.
   const [review, setReview] = useState<ValidListing | null>(null);
+  const [photos, setPhotos] = useState<Photo[]>([]);
 
   function openReview(listing: ValidListing) {
+    if (photoProblem(photos)) return setStatus({ kind: "photos" });
     setStatus(null);
     flushSync(() => setReview(listing)); // render the review before moving focus to it
     focusHeading("review-heading");
@@ -104,6 +121,7 @@ export function SellForm({ definition, categoryName }: { definition: CategoryDef
           categoryId: definition.category.id,
           definitionVersion: definition.version, // the server refuses an out-of-date form
           ...listing,
+          images: photos.map((p) => ({ url: p.url, publicId: p.publicId })), // in order: the first is the cover
         }),
       });
       const data = await response.json().catch(() => null);
@@ -163,8 +181,10 @@ export function SellForm({ definition, categoryName }: { definition: CategoryDef
 
         <DynamicForm definition={definition} />
 
+        <PhotoPicker photos={photos} setPhotos={setPhotos} />
+
         <div className="flex flex-col gap-3 border-t pt-6">
-          {!review && <StatusMessage status={status} />}
+          {!review && <StatusMessage status={status} photoProblem={photoProblem(photos)} />}
           <Button type="submit" size="lg" className="h-12 text-base sm:self-start sm:px-8">
             Review listing
           </Button>
@@ -176,6 +196,7 @@ export function SellForm({ definition, categoryName }: { definition: CategoryDef
           listing={review}
           definition={definition}
           categoryName={categoryName}
+          photos={photos}
           status={status}
           posting={posting}
           onEdit={backToForm}
@@ -186,7 +207,14 @@ export function SellForm({ definition, categoryName }: { definition: CategoryDef
   );
 }
 
-function StatusMessage({ status }: { status: Status }) {
+function StatusMessage({ status, photoProblem }: { status: Status; photoProblem?: string | null }) {
+  if (status?.kind === "photos") {
+    return photoProblem ? (
+      <p role="alert" className="text-sm text-destructive">
+        {photoProblem}
+      </p>
+    ) : null;
+  }
   if (status?.kind === "invalid") {
     return (
       <p role="alert" className="text-sm text-destructive">
@@ -220,6 +248,7 @@ function Review({
   listing,
   definition,
   categoryName,
+  photos,
   status,
   posting,
   onEdit,
@@ -228,6 +257,7 @@ function Review({
   listing: ValidListing;
   definition: CategoryDefinition;
   categoryName: string;
+  photos: Photo[];
   status: Status;
   posting: boolean;
   onEdit: () => void;
@@ -243,6 +273,18 @@ function Review({
         </h2>
         <p className="text-muted-foreground">This is what buyers will see. Edit anything before you post.</p>
       </div>
+
+      {photos.length > 0 ? (
+        <ul className="grid grid-cols-4 gap-2" aria-label="Photos">
+          {photos.map((photo, i) => (
+            <li key={photo.key} className={`relative overflow-hidden rounded-xl bg-muted ${i === 0 ? "col-span-4 aspect-[4/3]" : "aspect-square"}`}>
+              <Image src={photo.preview} alt={i === 0 ? "Cover photo" : `Photo ${i + 1}`} fill unoptimized className="object-cover" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-muted-foreground">No photos. Buyers will see a placeholder.</p>
+      )}
 
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
         <p className="text-sm text-muted-foreground">{categoryName}</p>
