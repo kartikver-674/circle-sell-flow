@@ -11,7 +11,8 @@
     "db:reset": "node --env-file-if-exists=.env.local scripts/db.mts reset && npm run -s db:seed",
     "test": "vitest run",
     "check:services": "node --env-file-if-exists=.env.local --import tsx scripts/check-services.mts",
-    "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.mts"
+    "db:seed": "node --env-file-if-exists=.env.local --import tsx scripts/seed.mts",
+    "check:api": "node --env-file-if-exists=.env.local --import tsx scripts/check-listing-api.mts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

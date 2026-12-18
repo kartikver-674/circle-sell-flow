@@ -4,6 +4,7 @@
 // One React Hook Form; its resolver is the same validateListing the server
 // runs, so the browser and the server can never disagree about the rules.
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Controller, FormProvider, useForm, useFormContext, useWatch, type FieldError, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -62,11 +63,49 @@ export function SellForm({ definition }: { definition: CategoryDefinition }) {
     resolver,
     mode: "onTouched", // errors appear once the seller leaves a field, then update as they type
   });
-  const [status, setStatus] = useState<"invalid" | "valid" | null>(null);
+  const router = useRouter();
+  // What to tell the seller next to the button. "changed": the category was
+  // republished while they were filling in the form.
+  const [status, setStatus] = useState<
+    { kind: "invalid" } | { kind: "changed"; message: string } | { kind: "failed"; message: string } | null
+  >(null);
+  const [posting, setPosting] = useState(false);
 
-  // TEMPORARY until build step 15 adds the create-listing endpoint: a valid form only says so.
-  function onValid() {
-    setStatus("valid");
+  async function post(listing: ValidListing) {
+    setStatus(null);
+    setPosting(true);
+    try {
+      const response = await fetch("/api/listings", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          categoryId: definition.category.id,
+          definitionVersion: definition.version, // the server refuses an out-of-date form
+          ...listing,
+        }),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.ok) {
+        router.push(`/listings/${data.id}?posted=1`);
+        return; // keep the button disabled while the page changes
+      }
+      const error = data?.error;
+      if (error?.code === "VALIDATION_FAILED" && error.fields) {
+        // The server's rules are the same as ours, so this only happens if they
+        // changed or the request was tampered with. Show each error in place.
+        const paths = Object.keys(error.fields) as (`common.${string}` | `attributes.${string}`)[];
+        for (const path of paths) form.setError(path, { type: "server", message: error.fields[path] });
+        form.setFocus(paths[0]);
+        setStatus({ kind: "invalid" });
+      } else if (error?.code === "DEFINITION_CHANGED") {
+        setStatus({ kind: "changed", message: error.message });
+      } else {
+        setStatus({ kind: "failed", message: error?.message ?? "Something went wrong. Please try again." });
+      }
+    } catch {
+      setStatus({ kind: "failed", message: "Could not reach the server. Check your connection and try again." });
+    }
+    setPosting(false);
   }
 
   return (
@@ -74,7 +113,7 @@ export function SellForm({ definition }: { definition: CategoryDefinition }) {
       <form
         noValidate
         className="flex flex-col gap-10"
-        onSubmit={form.handleSubmit(onValid, () => setStatus("invalid"))}
+        onSubmit={form.handleSubmit(post, () => setStatus({ kind: "invalid" }))}
       >
         <section className="flex flex-col gap-5" aria-labelledby="basics-heading">
           <h2 id="basics-heading">Basics</h2>
@@ -92,18 +131,26 @@ export function SellForm({ definition }: { definition: CategoryDefinition }) {
         <DynamicForm definition={definition} />
 
         <div className="flex flex-col gap-3 border-t pt-6">
-          {status === "invalid" && (
+          {status?.kind === "invalid" && (
             <p role="alert" className="text-sm text-destructive">
               Some fields need attention. The first one is selected.
             </p>
           )}
-          {status === "valid" && (
-            <p role="status" className="rounded-lg bg-accent p-3 text-sm text-accent-foreground">
-              All details look good.
+          {status?.kind === "changed" && (
+            <div role="alert" className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm sm:flex-row sm:items-center">
+              <p className="flex-1">{status.message}</p>
+              <Button type="button" variant="outline" className="h-11 md:h-9" onClick={() => window.location.reload()}>
+                Reload the form
+              </Button>
+            </div>
+          )}
+          {status?.kind === "failed" && (
+            <p role="alert" className="text-sm text-destructive">
+              {status.message}
             </p>
           )}
-          <Button type="submit" size="lg" className="h-12 text-base sm:self-start sm:px-8">
-            Post listing
+          <Button type="submit" size="lg" disabled={posting} className="h-12 text-base sm:self-start sm:px-8">
+            {posting ? "Posting…" : "Post listing"}
           </Button>
         </div>
       </form>

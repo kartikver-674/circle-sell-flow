@@ -4,7 +4,13 @@
 import type { z } from "zod";
 import type { Problem } from "@/domain/definition";
 
-export type ServiceErrorCode = "BAD_REQUEST" | "NOT_FOUND" | "CONFLICT" | "VALIDATION_FAILED" | "DEFINITION_INVALID";
+export type ServiceErrorCode =
+  | "BAD_REQUEST"
+  | "NOT_FOUND"
+  | "CONFLICT"
+  | "DEFINITION_CHANGED" // the seller's form is older than the category's latest version
+  | "VALIDATION_FAILED"
+  | "DEFINITION_INVALID";
 
 export type ServiceErrorDetails = {
   fields?: Record<string, string>; // input path -> message, for the form
