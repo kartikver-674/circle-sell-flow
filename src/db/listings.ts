@@ -61,6 +61,7 @@ export type ListingRow = {
   priceInr: number;
   condition: Condition;
   city: string;
+  pincode: string;
   status: "live" | "sold" | "removed";
   attributes: Attributes;
   createdAt: Date;
@@ -72,7 +73,7 @@ export type ListingImage = { url: string; position: number };
 
 export async function getListingRow(id: string): Promise<ListingRow | undefined> {
   const { rows } = await pool.query<ListingRow>(
-    `SELECT l.id, l.title, l.description, l.price_inr AS "priceInr", l.condition, l.city, l.status,
+    `SELECT l.id, l.title, l.description, l.price_inr AS "priceInr", l.condition, l.city, l.pincode, l.status,
             l.attributes, l.created_at AS "createdAt",
             s.name AS "sellerName", c.icon AS "categoryIcon", v.definition
      FROM listings l
