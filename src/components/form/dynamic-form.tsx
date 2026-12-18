@@ -5,8 +5,10 @@
 // a field all come from the definition. Answers live in the surrounding
 // React Hook Form under `attributes.<key>`.
 
+import { ShieldCheck } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { describeRule } from "@/domain/definition";
 import { computeVisibility, type Attributes } from "@/domain/listing";
 import type { CategoryDefinition, FieldDefinition } from "@/domain/types";
 import { fieldInputs, type FieldInputProps } from "./field-inputs";
@@ -28,13 +30,31 @@ export function DynamicForm({ definition }: { definition: CategoryDefinition }) 
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       {sections.map((section, i) => (
-        <section key={`${section.title}-${i}`} className="flex flex-col gap-5">
-          <h2>{section.title}</h2>
-          {section.fields.map((field) => (
-            <FormField key={field.key} field={field} name={`attributes.${field.key}`} id={`field-${field.key}`} />
-          ))}
+        <section key={`${section.title}-${i}`} className="flex flex-col gap-2.5">
+          <h3 className="text-[13px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">{section.title}</h3>
+          {/* short fields pair up; wide ones (choices, long text, revealed fields) take the row */}
+          <div className="grid gap-x-3 gap-y-[18px] sm:grid-cols-2">
+            {section.fields.map((field) => {
+              const id = `field-${field.key}`;
+              const formField = <FormField field={field} name={`attributes.${field.key}`} id={id} />;
+              if (field.visibleWhen) {
+                // A field revealed by an answer above it, and why it is here.
+                return (
+                  <div key={field.key} className="flex flex-col gap-2 rounded-2xl bg-lime-tint p-4 sm:col-span-2">
+                    {formField}
+                    <p className="text-[13px] text-[#4f524e]">{describeRule(field.visibleWhen, definition.fields, "Shown because")}.</p>
+                  </div>
+                );
+              }
+              return (
+                <div key={field.key} className={cn(fieldInputs[field.type].wide && "sm:col-span-2")}>
+                  {formField}
+                </div>
+              );
+            })}
+          </div>
         </section>
       ))}
     </div>
@@ -50,12 +70,16 @@ export function FormField({
   id,
   inputMode,
   autoComplete,
+  prefix,
+  echo,
 }: {
   field: FieldDefinition;
   name: string;
   id: string;
   inputMode?: FieldInputProps["inputMode"];
   autoComplete?: string;
+  prefix?: string;
+  echo?: FieldInputProps["echo"];
 }) {
   const { control } = useFormContext();
   const { Input, group } = fieldInputs[field.type];
@@ -72,7 +96,7 @@ export function FormField({
         const label = (
           <>
             {field.label}
-            {!field.required && <span className="font-normal text-muted-foreground">(optional)</span>}
+            {!field.required && <span className="font-normal text-muted-foreground"> (optional)</span>}
           </>
         );
         const input = (
@@ -88,18 +112,25 @@ export function FormField({
             describedBy={describedBy}
             inputMode={inputMode}
             autoComplete={autoComplete}
+            prefix={prefix}
+            echo={echo}
           />
         );
         const notes = (
           <>
             {field.helpText && (
-              <p id={helpId} className="text-sm text-muted-foreground">
+              <p id={helpId} className="text-[13px] text-muted-foreground">
                 {field.helpText}
               </p>
             )}
-            {field.verifyAtPickup && <p className="text-sm text-muted-foreground">Checked at pickup.</p>}
+            {field.verifyAtPickup && (
+              <p className="inline-flex items-center gap-1.5 text-[13px] text-primary">
+                <ShieldCheck className="size-3.5" strokeWidth={2.2} aria-hidden />
+                Checked at pickup
+              </p>
+            )}
             {error && (
-              <p id={errorId} className="text-sm text-destructive">
+              <p id={errorId} className="text-[13px] text-destructive">
                 {error}
               </p>
             )}
@@ -107,15 +138,16 @@ export function FormField({
         );
 
         return group ? (
-          <fieldset aria-describedby={describedBy} className="flex min-w-0 flex-col gap-2">
-            {/* same layout as the shadcn Label, so both kinds of field look alike */}
-            <legend className="mb-2 flex items-center gap-2 text-sm font-medium">{label}</legend>
+          <fieldset aria-describedby={describedBy} className="flex min-w-0 flex-col gap-1.5">
+            <legend className="mb-2 text-[15px] font-medium">{label}</legend>
             {input}
             {notes}
           </fieldset>
         ) : (
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={id}>{label}</Label>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={id} className="text-[15px] font-medium">
+              {label}
+            </label>
             {input}
             {notes}
           </div>

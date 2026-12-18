@@ -4,9 +4,8 @@
 // Record<FieldType, ...>, so adding a type to FIELD_TYPES fails to compile
 // until it has an input here too.
 
-import { useState, type ComponentType } from "react";
+import { useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { TEXT_MAX, TEXTAREA_MAX, type FieldType } from "@/domain/field-types";
 import type { FieldDefinition, Option } from "@/domain/types";
@@ -24,25 +23,29 @@ export type FieldInputProps = {
   // Phone keyboard and autofill hints, for fields with a fixed meaning (pincode, city).
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   autoComplete?: string;
+  // Shown inside a number box: before it ("₹") and after it (a live echo of the value).
+  prefix?: string;
+  echo?: (value: unknown) => ReactNode;
 };
 
-// group: the input is several controls (radio, checkbox), so it is labelled
-// by a <fieldset> and <legend> instead of a <label for>.
-export const fieldInputs: Record<FieldType, { Input: ComponentType<FieldInputProps>; group: boolean }> = {
-  text: { Input: TextInput, group: false },
-  textarea: { Input: TextareaInput, group: false },
-  number: { Input: NumberInput, group: false },
-  select: { Input: SelectInput, group: false },
-  radio: { Input: RadioInput, group: true },
-  multiselect: { Input: MultiselectInput, group: true },
-  date: { Input: DateInput, group: false },
-  boolean: { Input: BooleanInput, group: true },
+// group: several controls (radio, checkbox), labelled by a <fieldset> and
+// <legend> instead of a <label for>. wide: takes a whole row in the form grid.
+export const fieldInputs: Record<FieldType, { Input: ComponentType<FieldInputProps>; group: boolean; wide: boolean }> = {
+  text: { Input: TextInput, group: false, wide: false },
+  textarea: { Input: TextareaInput, group: false, wide: true },
+  number: { Input: NumberInput, group: false, wide: false },
+  select: { Input: SelectInput, group: false, wide: false },
+  radio: { Input: RadioInput, group: true, wide: true },
+  multiselect: { Input: MultiselectInput, group: true, wide: true },
+  date: { Input: DateInput, group: false, wide: false },
+  boolean: { Input: BooleanInput, group: true, wide: true },
 };
 
-// Native controls styled to match the shadcn Input. 44px tall on phones for
-// thumbs; 16px text on phones so iOS does not zoom in on focus.
-const nativeControl =
-  "h-11 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-base outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:h-9 md:text-sm";
+// One look for every typed control, from theme tokens: 48px and 14px radius
+// on the seller side, 36px and 9px in the admin. 16px text, so iOS does not
+// zoom in on focus.
+export const control =
+  "h-(--control-height) w-full min-w-0 rounded-lg border border-input bg-control px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-2 aria-invalid:border-error-border aria-invalid:bg-error-bg";
 
 function asText(value: unknown): string {
   if (typeof value === "string") return value;
@@ -64,10 +67,11 @@ function common(props: FieldInputProps) {
 function TextInput(props: FieldInputProps) {
   const { field, value, onChange, inputRef } = props;
   return (
-    <Input
+    <input
       {...common(props)}
       ref={inputRef}
-      className="h-11 md:h-9"
+      type="text"
+      className={control}
       inputMode={props.inputMode}
       value={asText(value)}
       onChange={(e) => onChange(e.target.value)}
@@ -83,7 +87,8 @@ function TextareaInput(props: FieldInputProps) {
     <Textarea
       {...common(props)}
       ref={inputRef}
-      rows={4}
+      rows={3}
+      className={cn(control, "h-auto min-h-24 resize-y py-3")}
       value={asText(value)}
       onChange={(e) => onChange(e.target.value)}
       placeholder={field.config.placeholder}
@@ -104,7 +109,7 @@ export function toFormValue(text: string): number | string {
 }
 
 function NumberInput(props: FieldInputProps) {
-  const { field, value, onChange, inputRef } = props;
+  const { field, value, onChange, inputRef, invalid } = props;
   const [text, setText] = useState(() => asText(value));
   // Follow changes made from outside (a default, a reset) without fighting the
   // seller's own typing: React's "adjust state while rendering" pattern.
@@ -114,12 +119,25 @@ function NumberInput(props: FieldInputProps) {
     if (!Object.is(toFormValue(text), value)) setText(asText(value));
   }
   return (
-    <div className="flex items-center gap-2">
-      <Input
+    // The box is the wrapper; the input inside it has no border of its own.
+    <div
+      className={cn(
+        control,
+        "flex items-center gap-2 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30",
+        field.config.unit && !props.prefix && "max-w-60",
+        invalid && "border-2 border-error-border bg-error-bg",
+      )}
+    >
+      {props.prefix && (
+        <span className="text-muted-foreground" aria-hidden>
+          {props.prefix}
+        </span>
+      )}
+      <input
         {...common(props)}
         ref={inputRef}
-        className="h-11 md:h-9"
         type="text"
+        className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
         inputMode={props.inputMode ?? (field.config.integer ? "numeric" : "decimal")}
         autoComplete={props.autoComplete ?? "off"}
         value={text}
@@ -129,7 +147,8 @@ function NumberInput(props: FieldInputProps) {
         }}
         placeholder={field.config.placeholder}
       />
-      {field.config.unit && <span className="shrink-0 text-sm text-muted-foreground">{field.config.unit}</span>}
+      {field.config.unit && <span className="shrink-0 text-muted-foreground">{field.config.unit}</span>}
+      {props.echo?.(value)}
     </div>
   );
 }
@@ -137,13 +156,7 @@ function NumberInput(props: FieldInputProps) {
 function SelectInput(props: FieldInputProps) {
   const { field, value, onChange, inputRef } = props;
   return (
-    <select
-      {...common(props)}
-      ref={inputRef}
-      className={nativeControl}
-      value={asText(value)}
-      onChange={(e) => onChange(e.target.value)}
-    >
+    <select {...common(props)} ref={inputRef} className={cn(control, "pr-2")} value={asText(value)} onChange={(e) => onChange(e.target.value)}>
       <option value="">{field.config.placeholder ?? "Select…"}</option>
       {field.options?.map((o) => (
         <option key={o.value} value={o.value}>
@@ -161,15 +174,15 @@ function DateInput(props: FieldInputProps) {
       {...common(props)}
       ref={inputRef}
       type="date"
-      className={nativeControl}
+      className={cn(control, "max-w-60")}
       value={asText(value)}
       onChange={(e) => onChange(e.target.value)}
     />
   );
 }
 
-// ---- choice groups: real radio and checkbox inputs, so keyboard and screen
-// readers work as they expect; styled as tappable pills ----
+// ---- choice groups: real radio and checkbox inputs (invisible, laid over each
+// pill), so the keyboard and screen readers work as they expect ----
 
 function Choices({
   props,
@@ -177,23 +190,34 @@ function Choices({
   options,
   isChecked,
   onPick,
+  look,
 }: {
   props: FieldInputProps;
   kind: "radio" | "checkbox";
   options: Option[];
   isChecked: (value: string) => boolean;
   onPick: (value: string, checked: boolean) => void;
+  look: "segmented" | "pills";
 }) {
+  const segmented = look === "segmented";
   return (
-    <div className="flex flex-wrap gap-2">
+    <div
+      className={cn(
+        "flex-wrap",
+        segmented ? "inline-flex gap-1 self-start rounded-[26px] bg-[#efece4] p-1" : "flex gap-2",
+        segmented && props.invalid && "ring-2 ring-error-border",
+      )}
+    >
       {options.map((o, i) => (
         <label
           key={o.value}
           className={cn(
-            "flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-input px-3 text-base transition-colors md:h-9 md:text-sm",
-            "has-[:checked]:border-primary has-[:checked]:bg-accent has-[:checked]:text-accent-foreground",
-            "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50",
-            props.invalid && "border-destructive",
+            "relative flex h-11 cursor-pointer items-center rounded-full text-[15px] transition-colors",
+            "has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40",
+            segmented
+              ? "px-5 font-medium has-[:checked]:bg-ink has-[:checked]:text-white"
+              : "border border-input bg-white px-4 has-[:checked]:border-primary has-[:checked]:bg-accent",
+            !segmented && props.invalid && "border-error-border",
           )}
         >
           <input
@@ -205,7 +229,8 @@ function Choices({
             checked={isChecked(o.value)}
             onChange={(e) => onPick(o.value, e.target.checked)}
             onBlur={props.onBlur}
-            className="size-4 accent-primary"
+            // invisible, but covering the whole pill: clicks land on the real input
+            className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0"
           />
           {o.label}
         </label>
@@ -219,6 +244,7 @@ function RadioInput(props: FieldInputProps) {
     <Choices
       props={props}
       kind="radio"
+      look="segmented"
       options={props.field.options ?? []}
       isChecked={(v) => props.value === v}
       onPick={(v) => props.onChange(v)}
@@ -237,6 +263,7 @@ function BooleanInput(props: FieldInputProps) {
     <Choices
       props={props}
       kind="radio"
+      look="segmented"
       options={YES_NO}
       isChecked={(v) => props.value === (v === "yes")}
       onPick={(v) => props.onChange(v === "yes")}
@@ -251,6 +278,7 @@ function MultiselectInput(props: FieldInputProps) {
     <Choices
       props={props}
       kind="checkbox"
+      look="pills"
       options={options}
       isChecked={(v) => selected.includes(v)}
       onPick={(v, checked) => {

@@ -124,18 +124,20 @@ export function checkDefinition(definition: CategoryDefinition): Problem[] {
   return problems;
 }
 
-// The rule in words, for the admin's field list: "Shown when Under Warranty is Yes".
+// The rule in words: "Shown when Under Warranty is Yes" in the admin's field
+// list, "Shown because Under Warranty is Yes" on the seller's form.
 export function describeRule(
   rule: VisibleWhen,
   fields: { key: string; label: string; options?: Option[] | null }[],
+  lead = "Shown when",
 ): string {
   const controller = fields.find((f) => f.key === rule.field);
-  if (!controller) return `Shown when "${rule.field}" is ${String(rule.value)} (that field is not in this category)`;
+  if (!controller) return `${lead} "${rule.field}" is ${String(rule.value)} (that field is not in this category)`;
   const value =
     typeof rule.value === "boolean"
       ? rule.value
         ? "Yes"
         : "No"
       : (controller.options?.find((o) => o.value === rule.value)?.label ?? rule.value);
-  return `Shown when ${controller.label} is ${value}`;
+  return `${lead} ${controller.label} is ${value}`;
 }

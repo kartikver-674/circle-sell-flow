@@ -9,8 +9,10 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { Controller, FormProvider, useForm, useFormContext, useWatch, type FieldError, type Resolver } from "react-hook-form";
+import { ArrowRight } from "lucide-react";
+import { Controller, FormProvider, useForm, useFormContext, type FieldError, type Resolver } from "react-hook-form";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { DynamicForm, FormField } from "@/components/form/dynamic-form";
 import { SpecList } from "@/components/spec-list";
 import { CONDITIONS, CONDITION_INFO, defaultAttributes, validateListing, type Attributes, type CommonFields } from "@/domain/listing";
@@ -54,7 +56,7 @@ const TITLE = basic("title", {
   helpText: "Brand, model and the detail buyers search for.",
   config: { placeholder: "e.g. Apple iPhone 13, 128 GB, Midnight", maxLength: 80 },
 });
-const PRICE = basic("priceInr", { type: "number", label: "Price (₹)", required: true, config: { integer: true, placeholder: "e.g. 31500" } });
+const PRICE = basic("priceInr", { type: "number", label: "Price", required: true, config: { integer: true, placeholder: "e.g. 31500" } });
 const DESCRIPTION = basic("description", {
   type: "textarea",
   label: "Description",
@@ -155,40 +157,51 @@ export function SellForm({ definition, categoryName }: { definition: CategoryDef
       <form
         noValidate
         hidden={review !== null}
-        className="flex flex-col gap-10"
+        className="flex flex-wrap items-start gap-8"
         onSubmit={form.handleSubmit(openReview, () => setStatus({ kind: "invalid" }))}
       >
-        <section className="flex flex-col gap-5" aria-labelledby="basics-heading">
-          <h2 id="basics-heading" tabIndex={-1} className="outline-none">
-            Basics
-          </h2>
-          <FormField field={TITLE} name="common.title" id="field-common-title" />
-          <FormField field={PRICE} name="common.priceInr" id="field-common-priceInr" />
-          <PriceInWords />
-          <ConditionField />
-          <FormField field={DESCRIPTION} name="common.description" id="field-common-description" />
-          <div className="grid gap-5 sm:grid-cols-2">
-            <FormField field={CITY} name="common.city" id="field-common-city" autoComplete="address-level2" />
-            <FormField
-              field={PINCODE}
-              name="common.pincode"
-              id="field-common-pincode"
-              inputMode="numeric"
-              autoComplete="postal-code"
-            />
-          </div>
-        </section>
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-5">
+          <SectionCard number={1} headingId="basics-heading" title="Basics">
+            <div className="flex flex-col gap-[18px]">
+              <FormField field={TITLE} name="common.title" id="field-common-title" />
+              <FormField field={PRICE} name="common.priceInr" id="field-common-priceInr" prefix="₹" echo={priceEcho} />
+              <ConditionField />
+              <FormField field={DESCRIPTION} name="common.description" id="field-common-description" />
+              <div className="grid grid-cols-2 gap-3">
+                <FormField field={CITY} name="common.city" id="field-common-city" autoComplete="address-level2" />
+                <FormField
+                  field={PINCODE}
+                  name="common.pincode"
+                  id="field-common-pincode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                />
+              </div>
+            </div>
+          </SectionCard>
 
-        <DynamicForm definition={definition} />
+          <SectionCard
+            number={2}
+            headingId="details-heading"
+            title={`${categoryName} details`}
+            subtitle={`Asked because you picked ${categoryName}.`}
+          >
+            <DynamicForm definition={definition} />
+          </SectionCard>
 
-        <PhotoPicker photos={photos} setPhotos={setPhotos} />
-
-        <div className="flex flex-col gap-3 border-t pt-6">
-          {!review && <StatusMessage status={status} photoProblem={photoProblem(photos)} />}
-          <Button type="submit" size="lg" className="h-12 text-base sm:self-start sm:px-8">
-            Review listing
-          </Button>
+          <SectionCard number={3} headingId="photos-heading" title="Photos" titleNote="(optional, up to 8)">
+            <PhotoPicker photos={photos} setPhotos={setPhotos} />
+          </SectionCard>
         </div>
+
+        <aside className="flex w-full min-w-0 flex-[1_1_300px] flex-col gap-3.5 lg:sticky lg:top-6">
+          {!review && <StatusMessage status={status} photoProblem={photoProblem(photos)} />}
+          <Button type="submit" className="h-[52px] w-full gap-2 text-base font-semibold">
+            Review listing
+            <ArrowRight className="size-[18px]" aria-hidden />
+          </Button>
+          <p className="text-center text-[13px] text-muted-foreground">You&apos;ll see everything once more before it goes live.</p>
+        </aside>
       </form>
 
       {review && (
@@ -204,6 +217,51 @@ export function SellForm({ definition, categoryName }: { definition: CategoryDef
         />
       )}
     </FormProvider>
+  );
+}
+
+// "₹31,500" inside the price box, so a missing or extra zero is easy to spot.
+function priceEcho(value: unknown) {
+  if (typeof value !== "number" || value <= 0) return null;
+  return (
+    <span className="shrink-0 text-sm font-medium text-primary" aria-hidden>
+      ₹{value.toLocaleString("en-IN")}
+    </span>
+  );
+}
+
+// One numbered part of the form: a white card with a green number.
+function SectionCard({
+  number,
+  headingId,
+  title,
+  titleNote,
+  subtitle,
+  children,
+}: {
+  number: number;
+  headingId: string;
+  title: string;
+  titleNote?: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={headingId} className="rounded-[24px] bg-card p-5 md:p-7">
+      <h2
+        id={headingId}
+        tabIndex={-1}
+        className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-2xl tracking-[-0.02em] outline-none", subtitle ? "mb-1" : "mb-5")}
+      >
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-sans text-[15px] font-semibold text-primary-foreground" aria-hidden>
+          {number}
+        </span>
+        {title}
+        {titleNote && <span className="font-sans text-[15px] font-normal text-muted-foreground">{titleNote}</span>}
+      </h2>
+      {subtitle && <p className="mb-5 ml-11 text-sm text-muted-foreground">{subtitle}</p>}
+      {children}
+    </section>
   );
 }
 
@@ -266,9 +324,9 @@ function Review({
   const { common } = listing;
   const condition = CONDITION_INFO[common.condition];
   return (
-    <section aria-labelledby="review-heading" className="flex flex-col gap-6">
+    <section aria-labelledby="review-heading" className="flex max-w-[840px] flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h2 id="review-heading" tabIndex={-1} className="outline-none">
+        <h2 id="review-heading" tabIndex={-1} className="text-[28px] tracking-[-0.02em] outline-none">
           Check your listing
         </h2>
         <p className="text-muted-foreground">This is what buyers will see. Edit anything before you post.</p>
@@ -277,51 +335,47 @@ function Review({
       {photos.length > 0 ? (
         <ul className="grid grid-cols-4 gap-2" aria-label="Photos">
           {photos.map((photo, i) => (
-            <li key={photo.key} className={`relative overflow-hidden rounded-xl bg-muted ${i === 0 ? "col-span-4 aspect-[4/3]" : "aspect-square"}`}>
+            <li
+              key={photo.key}
+              className={cn("relative overflow-hidden bg-muted", i === 0 ? "col-span-4 aspect-[4/3] rounded-[28px]" : "aspect-square rounded-2xl")}
+            >
               <Image src={photo.preview} alt={i === 0 ? "Cover photo" : `Photo ${i + 1}`} fill unoptimized className="object-cover" />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">No photos. Buyers will see a placeholder.</p>
+        <p className="rounded-[20px] bg-card p-5 text-sm text-muted-foreground">No photos. Buyers will see a placeholder.</p>
       )}
 
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4">
-        <p className="text-sm text-muted-foreground">{categoryName}</p>
-        <p className="text-xl font-semibold">{common.title}</p>
-        <p className="text-2xl font-semibold tracking-tight">₹{common.priceInr.toLocaleString("en-IN")}</p>
-        <p className="text-sm">
-          <span className="font-medium">Condition: {condition.label}.</span>{" "}
+      <div className="flex flex-col gap-2 rounded-[24px] bg-card p-5 md:p-7">
+        <p className="text-sm font-medium text-muted-foreground">{categoryName}</p>
+        <p className="font-heading text-2xl leading-tight font-bold tracking-[-0.02em]">{common.title}</p>
+        <p className="font-heading text-[32px] font-bold tracking-[-0.03em] text-primary">₹{common.priceInr.toLocaleString("en-IN")}</p>
+        <p className="text-[15px]">
+          <span className="font-semibold">Condition: {condition.label}.</span>{" "}
           <span className="text-muted-foreground">{condition.description}</span>
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[15px] text-muted-foreground">
           {common.city} {common.pincode}
         </p>
-        {common.description && <p className="whitespace-pre-line">{common.description}</p>}
+        {common.description && <p className="mt-1 whitespace-pre-line">{common.description}</p>}
       </div>
 
       <SpecList definition={definition} attributes={listing.attributes} />
 
-      <div className="flex flex-col gap-3 border-t pt-6">
+      <div className="flex flex-col gap-3 pt-2">
         <StatusMessage status={status} />
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <Button type="button" variant="outline" size="lg" className="h-12 text-base sm:px-8" onClick={onEdit}>
+          <Button type="button" variant="outline" className="h-[52px] bg-card text-base sm:px-8" onClick={onEdit}>
             Edit
           </Button>
-          <Button type="button" size="lg" disabled={posting} className="h-12 text-base sm:px-8" onClick={onPost}>
+          <Button type="button" disabled={posting} className="h-[52px] flex-1 text-base font-semibold sm:px-8" onClick={onPost}>
             {posting ? "Posting…" : "Post listing"}
           </Button>
         </div>
       </div>
     </section>
   );
-}
-
-// "₹31,500" under the price, so a missing or extra zero is easy to spot.
-function PriceInWords() {
-  const price = useWatch({ name: "common.priceInr" });
-  if (typeof price !== "number" || price <= 0) return null;
-  return <p className="-mt-3 text-sm text-muted-foreground">₹{price.toLocaleString("en-IN")}</p>;
 }
 
 // Three cards, each saying what the grade means.
@@ -333,13 +387,17 @@ function ConditionField() {
       control={control}
       name="common.condition"
       render={({ field, fieldState }) => (
-        <fieldset aria-describedby={fieldState.error ? errorId : undefined} className="flex min-w-0 flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium">Overall condition</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
+        <fieldset aria-describedby={fieldState.error ? errorId : undefined} className="flex min-w-0 flex-col gap-1.5">
+          <legend className="mb-2 text-[15px] font-medium">Overall condition</legend>
+          <div className="grid gap-2.5 sm:grid-cols-3">
             {CONDITIONS.map((condition, i) => (
               <label
                 key={condition}
-                className="flex cursor-pointer gap-3 rounded-xl border border-input p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+                className={cn(
+                  "relative flex cursor-pointer flex-col gap-1 rounded-2xl border-2 bg-white p-3.5 transition-colors",
+                  "has-[:checked]:border-primary has-[:checked]:bg-lime-tint has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40",
+                  fieldState.error ? "border-error-border" : "border-border",
+                )}
               >
                 <input
                   type="radio"
@@ -350,17 +408,15 @@ function ConditionField() {
                   onChange={() => field.onChange(condition)}
                   onBlur={field.onBlur}
                   ref={i === 0 ? field.ref : undefined}
-                  className="mt-1 size-4 shrink-0 accent-primary"
+                  className="absolute inset-0 size-full cursor-pointer appearance-none rounded-2xl opacity-0"
                 />
-                <span className="flex flex-col gap-0.5">
-                  <span className="font-medium">{CONDITION_INFO[condition].label}</span>
-                  <span className="text-sm text-muted-foreground">{CONDITION_INFO[condition].description}</span>
-                </span>
+                <span className="font-semibold">{CONDITION_INFO[condition].label}</span>
+                <span className="text-[13px] leading-snug text-[#4f524e]">{CONDITION_INFO[condition].description}</span>
               </label>
             ))}
           </div>
           {fieldState.error && (
-            <p id={errorId} className="text-sm text-destructive">
+            <p id={errorId} className="text-[13px] text-destructive">
               {fieldState.error.message}
             </p>
           )}

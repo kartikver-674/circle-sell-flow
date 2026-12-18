@@ -89,21 +89,16 @@ export function PhotoPicker({ photos, setPhotos }: { photos: Photo[]; setPhotos:
 
   const uploading = photos.filter((p) => p.status === "uploading").length;
 
+  // The heading ("3 Photos") is the sell form's; this is the card's content.
   return (
-    <section aria-labelledby="photos-heading" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 id="photos-heading" className="flex items-center gap-2">
-          Photos <span className="text-sm font-normal text-muted-foreground">(optional)</span>
-        </h2>
-        <p className="text-sm text-muted-foreground">Up to {MAX_PHOTOS}. The first photo is the cover.</p>
-      </div>
-
-      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+    <div className="flex flex-col gap-3">
+      <p className="-mt-2 text-sm text-muted-foreground">The first photo is the cover.</p>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(130px,1fr))] gap-3">
         {photos.map((photo, i) => (
-          <li key={photo.key} className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+          <li key={photo.key} className="relative aspect-square overflow-hidden rounded-2xl bg-muted">
             <Image src={photo.preview} alt={`Photo ${i + 1}`} fill unoptimized className="object-cover" />
             {i === 0 && (
-              <span className="absolute top-1.5 left-1.5 rounded-md bg-background/90 px-1.5 py-0.5 text-xs font-medium">
+              <span className="absolute top-2 left-2 rounded-full bg-lime px-[9px] py-[3px] text-xs font-semibold text-ink">
                 Cover
               </span>
             )}
@@ -121,7 +116,7 @@ export function PhotoPicker({ photos, setPhotos }: { photos: Photo[]; setPhotos:
               <button
                 type="button"
                 onClick={() => makeCover(photo)}
-                className="absolute inset-x-0 bottom-0 h-11 bg-background/85 text-xs font-medium hover:bg-background md:h-8"
+                className="absolute inset-x-0 bottom-0 h-11 bg-white/85 text-xs font-medium backdrop-blur-sm hover:bg-white"
               >
                 Make cover
               </button>
@@ -141,8 +136,8 @@ export function PhotoPicker({ photos, setPhotos }: { photos: Photo[]; setPhotos:
 
         {photos.length < MAX_PHOTOS && (
           <li>
-            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-input text-sm text-muted-foreground transition-colors hover:bg-muted has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50">
-              <ImagePlus className="size-6" aria-hidden />
+            <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#cfcbbf] bg-control text-sm font-medium text-[#3f423f] transition-colors hover:border-primary hover:text-primary has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40">
+              <ImagePlus className="size-6" strokeWidth={1.8} aria-hidden />
               {photos.length === 0 ? "Add photos" : "Add more"}
               <input
                 type="file"
@@ -160,13 +155,13 @@ export function PhotoPicker({ photos, setPhotos }: { photos: Photo[]; setPhotos:
       </ul>
 
       {notice && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-[13px] text-destructive">
           {notice}
         </p>
       )}
       <p className="sr-only" aria-live="polite">
         {uploading > 0 ? `Uploading ${uploading} ${uploading === 1 ? "photo" : "photos"}` : ""}
       </p>
-    </section>
+    </div>
   );
 }
