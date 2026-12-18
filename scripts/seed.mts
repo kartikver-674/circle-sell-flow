@@ -1,4 +1,5 @@
-// Sample data: one seller, the field library, and three published categories.
+// Sample data: one seller, the field library, three published categories and
+// nine listings.
 //   npm run db:seed    on empty tables
 //   npm run db:reset   drop, recreate and seed
 // Everything goes through the same services the admin uses, so the sample
@@ -14,6 +15,7 @@ import type { VisibleWhen } from "@/domain/types";
 import { attachField, createCategory, publishCategory, updateAttachment } from "@/server/categories";
 import { ServiceError } from "@/server/errors";
 import { createField } from "@/server/fields";
+import { createListing } from "@/server/listings";
 
 const options = (...labels: string[]) => labels.map((label) => ({ value: optionValueFrom(label), label }));
 
@@ -158,6 +160,63 @@ const CATEGORIES: { name: string; icon: string; fields: Attach[] }[] = [
   },
 ];
 
+// ---- nine listings (SEED.md section 5), no photos yet: cards and pages show
+// a placeholder. Listing 3 is meant to stay without photos. ----
+
+type SeedListing = {
+  category: string;
+  common: { title: string; priceInr: number; condition: "like_new" | "good" | "fair"; pincode: string };
+  attributes: Record<string, unknown>;
+};
+
+const LISTINGS: SeedListing[] = [
+  {
+    category: "Mobile Phone",
+    common: { title: "Apple iPhone 13, 128 GB, Midnight", priceInr: 31500, condition: "good", pincode: "560034" },
+    attributes: { brand: "Apple", model: "iPhone 13", storage: "128_gb", ram: "4_gb", battery_health: 86, original_box: true, accessories: ["cable"], under_warranty: false },
+  },
+  {
+    category: "Mobile Phone",
+    common: { title: "Samsung Galaxy S25, 256 GB", priceInr: 52000, condition: "like_new", pincode: "560102" },
+    attributes: { brand: "Samsung", model: "Galaxy S25", storage: "256_gb", ram: "12_gb", original_box: true, accessories: ["charger", "cable", "case_or_bag"], under_warranty: true, warranty_expiry: "2027-04-15" },
+  },
+  {
+    category: "Mobile Phone",
+    common: { title: "OnePlus Nord CE 3, 128 GB", priceInr: 14000, condition: "fair", pincode: "560076" },
+    attributes: { brand: "OnePlus", model: "Nord CE 3", storage: "128_gb", ram: "8_gb", original_box: false, under_warranty: false, known_issues: "Hairline crack on the back glass. The screen is fine." },
+  },
+  {
+    category: "Laptop",
+    common: { title: "MacBook Air M2, 8 GB, 256 GB", priceInr: 58000, condition: "good", pincode: "560038" },
+    attributes: { brand: "Apple", model: "MacBook Air 13 (2022)", processor: "Apple M2", ram: "8_gb", storage: "256_gb", graphics_type: "integrated", purchase_year: 2023, battery_health: 91, accessories: ["charger"], under_warranty: false },
+  },
+  {
+    category: "Laptop",
+    common: { title: "Lenovo Legion Slim 5, RTX 4060, 16 GB", priceInr: 82000, condition: "like_new", pincode: "560066" },
+    attributes: { brand: "Lenovo", model: "Legion Slim 5", processor: "AMD Ryzen 7 7840HS", ram: "16_gb", storage: "1_tb", graphics_type: "dedicated", graphics_model: "NVIDIA GeForce RTX 4060", purchase_year: 2024, accessories: ["charger", "case_or_bag"], under_warranty: true, warranty_expiry: "2027-05-20" },
+  },
+  {
+    category: "Laptop",
+    common: { title: "Dell Latitude 5420, i5, 16 GB", priceInr: 24500, condition: "fair", pincode: "560001" },
+    attributes: { brand: "Dell", model: "Latitude 5420", processor: "Intel Core i5-1145G7", ram: "16_gb", storage: "512_gb", graphics_type: "integrated", purchase_year: 2021, battery_health: 68, under_warranty: false, known_issues: "Battery lasts about two hours. A few keys are shiny." },
+  },
+  {
+    category: "Sofa",
+    common: { title: "3-seater fabric sofa, grey", priceInr: 12000, condition: "good", pincode: "560037" },
+    attributes: { material: "fabric", seating_capacity: 3, pet_friendly: true, length_cm: 200, depth_cm: 85, height_cm: 80 },
+  },
+  {
+    category: "Sofa",
+    common: { title: "Leather recliner, single seat", priceInr: 18500, condition: "like_new", pincode: "560103" },
+    attributes: { material: "leather", seating_capacity: 1, pet_friendly: false, length_cm: 95, depth_cm: 100, height_cm: 105 },
+  },
+  {
+    category: "Sofa",
+    common: { title: "L-shaped sectional, 5 seats", priceInr: 22000, condition: "fair", pincode: "560078" },
+    attributes: { material: "leatherette", seating_capacity: 5, length_cm: 260, depth_cm: 160, height_cm: 85, known_issues: "Peeling on one armrest." },
+  },
+];
+
 async function seed() {
   const { rows } = await pool.query<{ n: number }>(
     `SELECT (SELECT count(*) FROM categories) + (SELECT count(*) FROM fields) + (SELECT count(*) FROM sellers) AS n`,
@@ -174,6 +233,7 @@ async function seed() {
   for (const field of FIELDS) fieldIds.set(field.key, (await createField(field)).id);
   console.log(`created ${fieldIds.size} fields`);
 
+  const published = new Map<string, { categoryId: number; definitionVersion: number }>();
   for (const category of CATEGORIES) {
     const { id } = await createCategory({ name: category.name, icon: category.icon });
     for (const [key, section, isRequired, rule] of category.fields) {
@@ -182,8 +242,21 @@ async function seed() {
       if (rule) await updateAttachment(id, fieldId, { visibleWhen: rule });
     }
     const { version } = await publishCategory(id);
+    published.set(category.name, { categoryId: id, definitionVersion: version });
     console.log(`published ${category.name} v${version} (${category.fields.length} fields)`);
   }
+
+  // Through createListing, like a real seller: the sample listings pass the
+  // same server-side checks. Last one first, so the homepage (newest first)
+  // reads in SEED.md order.
+  for (const listing of [...LISTINGS].reverse()) {
+    await createListing({
+      ...published.get(listing.category),
+      common: { ...listing.common, city: "Bengaluru" },
+      attributes: listing.attributes,
+    });
+  }
+  console.log(`created ${LISTINGS.length} listings`);
 }
 
 try {
