@@ -12,19 +12,20 @@ const SAMPLE_COMMON = { title: "Preview listing", priceInr: 1000, condition: "go
 
 // The real seller form, rendered from the draft. The admin can try it (click
 // Yes, watch the next field appear) before anything reaches sellers.
-export function PreviewPane({ definition }: { definition: CategoryDefinition }) {
+export function PreviewPane({ definition, categoryName }: { definition: CategoryDefinition; categoryName: string }) {
   const defaults = defaultAttributes(definition);
   return (
-    <section aria-labelledby="preview-heading" className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h2 id="preview-heading">Preview</h2>
-        <p className="text-sm text-muted-foreground">
-          This category&apos;s part of the sell form, as sellers will see it after you publish. Answers here are not
-          saved.
-        </p>
+    <section aria-labelledby="preview-heading" className="rounded-xl border bg-card px-4 pt-3.5 pb-[18px]">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="preview-heading" className="text-[14.5px]">
+          Preview
+        </h2>
+        <p className="text-xs text-muted-foreground">Draft · answers here aren&apos;t saved</p>
       </div>
-      <div className="mx-auto w-full max-w-[380px] rounded-[2rem] border-[6px] border-foreground/80 bg-background shadow-sm">
-        <div className="max-h-[75dvh] overflow-y-auto rounded-[1.6rem] p-4">
+      {/* The phone shows the seller's look, so it switches back to the seller theme. */}
+      <div className="theme-seller mx-auto mt-3.5 w-full max-w-[320px] rounded-[36px] border-[10px] border-nav text-sm">
+        <div className="max-h-[75dvh] overflow-y-auto rounded-[26px] px-4 pt-[18px] pb-[22px]">
+          <p className="mb-4 font-heading text-lg font-bold">{categoryName} details</p>
           {definition.fields.length === 0 ? (
             <p className="py-12 text-center text-sm text-muted-foreground">Add fields to see the form.</p>
           ) : (
@@ -68,7 +69,7 @@ function PreviewForm({
         onChange={() => setValid(false)}
       >
         <DynamicForm definition={definition} />
-        <Button type="submit" variant="outline" className="h-11 md:h-9">
+        <Button type="submit" className="h-11">
           Check answers
         </Button>
         {valid && (

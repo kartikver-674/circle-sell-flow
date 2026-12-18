@@ -1,6 +1,6 @@
 "use client";
 
-import { Rocket } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { adminTheme } from "../../admin-theme";
 import { useAdminAction } from "../../use-admin-action";
 
 // Publish turns the draft into the next immutable version. It is offered only
@@ -49,7 +50,7 @@ export function PublishBar({
   return (
     <div className="flex flex-col items-start gap-1 sm:items-end">
       <Button
-        className="h-11 md:h-9"
+        className="h-10 gap-2 px-[18px] font-semibold"
         disabled={Boolean(blockedBy) || pending}
         aria-describedby="publish-hint"
         onClick={() => {
@@ -57,15 +58,15 @@ export function PublishBar({
           setOpen(true);
         }}
       >
-        <Rocket aria-hidden />
+        <Upload aria-hidden />
         Publish v{next}
       </Button>
       <p id="publish-hint" className="text-xs text-muted-foreground">
-        {blockedBy ?? "Sellers see your changes only after you publish."}
+        {blockedBy ?? (latestVersion === null ? "Sellers see it once it is published" : `Existing listings keep v${latestVersion}`)}
       </p>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className={adminTheme}>
           <DialogHeader>
             <DialogTitle>
               Publish {categoryName} v{next}?
@@ -89,10 +90,10 @@ export function PublishBar({
             </p>
           )}
           <DialogFooter>
-            <Button variant="outline" className="h-11 md:h-9" onClick={() => setOpen(false)}>
+            <Button variant="outline" className="h-9" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button className="h-11 md:h-9" disabled={pending} onClick={publish}>
+            <Button className="h-9" disabled={pending} onClick={publish}>
               {pending ? "Publishing…" : `Publish v${next}`}
             </Button>
           </DialogFooter>

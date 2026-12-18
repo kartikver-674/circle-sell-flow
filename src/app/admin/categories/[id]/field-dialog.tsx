@@ -18,6 +18,7 @@ import { fieldKeyFrom, optionValueFrom } from "@/domain/field-input";
 import { FIELD_TYPES, fieldTypes, type FieldType, type SettingKey } from "@/domain/field-types";
 import type { FieldConfig, FieldDefinition, Option, VisibleWhen } from "@/domain/types";
 import type { LibraryField } from "@/db/fields";
+import { adminTheme } from "../../admin-theme";
 import { useAdminAction } from "../../use-admin-action";
 
 export type DialogMode = { kind: "create" } | { kind: "edit"; field: AttachedField };
@@ -175,7 +176,7 @@ export function FieldDialog({
   return (
     <Dialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
-        className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl"
+        className={`${adminTheme} max-h-[90dvh] overflow-y-auto sm:max-w-2xl`}
         // Start on Label, the first thing an admin types, rather than the first input (Section).
         onOpenAutoFocus={(e) => {
           e.preventDefault();
@@ -321,7 +322,7 @@ function FieldForm({
           <Row id="f-label" label="Label" error={errors.label}>
             <Input
               id="f-label"
-              className="h-11 md:h-9"
+              className="h-9"
               value={draft.label}
               maxLength={60}
               onChange={(e) =>
@@ -353,7 +354,7 @@ function FieldForm({
           >
             <Input
               id="f-key"
-              className="h-11 font-mono md:h-9"
+              className="h-9 font-mono"
               value={draft.key}
               readOnly={editing}
               onChange={(e) => set({ key: e.target.value, keyEdited: true })}
@@ -363,7 +364,7 @@ function FieldForm({
           <Row id="f-help" label="Help text" optional error={errors.helpText}>
             <Input
               id="f-help"
-              className="h-11 md:h-9"
+              className="h-9"
               value={draft.helpText}
               maxLength={200}
               onChange={(e) => set({ helpText: e.target.value })}
@@ -406,7 +407,7 @@ function FieldForm({
               />
             </div>
             {group && answered(draft.defaultValue) && (
-              <Button type="button" variant="ghost" className="h-11 md:h-9" onClick={() => set({ defaultValue: undefined })}>
+              <Button type="button" variant="ghost" className="h-9" onClick={() => set({ defaultValue: undefined })}>
                 Clear
               </Button>
             )}
@@ -443,10 +444,10 @@ function FieldForm({
       )}
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" className="h-11 md:h-9" onClick={onDone}>
+        <Button type="button" variant="outline" className="h-9" onClick={onDone}>
           Cancel
         </Button>
-        <Button type="submit" className="h-11 md:h-9" disabled={pending}>
+        <Button type="submit" className="h-9" disabled={pending}>
           {pending ? "Saving…" : editing ? "Save" : "Create field"}
         </Button>
       </div>
@@ -479,7 +480,7 @@ function RuleEditor({
           <Input
             id="f-section"
             list="f-sections"
-            className="h-11 md:h-9"
+            className="h-9"
             value={draft.section}
             onChange={(e) => set({ section: e.target.value })}
             {...invalidProps("f-section", errors.section)}
@@ -490,7 +491,7 @@ function RuleEditor({
             ))}
           </datalist>
         </Row>
-        <label className="flex h-11 items-center gap-2 text-sm md:h-9">
+        <label className="flex h-9 items-center gap-2 text-sm">
           <Switch checked={draft.isRequired} onCheckedChange={(isRequired) => set({ isRequired })} />
           Required
         </label>
@@ -561,7 +562,7 @@ function SettingsFields({
         const error = errors[`config.${key}`];
         if (setting.kind === "boolean") {
           return (
-            <label key={key} className="flex h-11 items-center gap-2 self-end text-sm md:h-9">
+            <label key={key} className="flex h-9 items-center gap-2 self-end text-sm">
               <Switch
                 checked={values[key] === true}
                 onCheckedChange={(on) => onChange({ ...values, [key]: on })}
@@ -574,7 +575,7 @@ function SettingsFields({
           <Row key={key} id={id} label={setting.label} optional error={error}>
             <Input
               id={id}
-              className="h-11 md:h-9"
+              className="h-9"
               inputMode={setting.kind === "number" ? "decimal" : undefined}
               value={typeof values[key] === "string" ? (values[key] as string) : ""}
               onChange={(e) => onChange({ ...values, [key]: e.target.value })}
@@ -588,7 +589,7 @@ function SettingsFields({
 }
 
 const nativeSelect =
-  "h-11 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-60 aria-invalid:border-destructive md:h-9 md:text-sm";
+  "h-9 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60 aria-invalid:border-destructive";
 
 function invalidProps(id: string, error: string | undefined, hintId?: string) {
   const describedBy = [hintId, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
@@ -658,7 +659,7 @@ function OptionsEditor({
           <li key={i} className="flex items-center gap-1">
             <div className="flex min-w-0 flex-1 flex-col">
               <Input
-                className="h-11 md:h-9"
+                className="h-9"
                 value={o.label}
                 maxLength={60}
                 aria-label={`Option ${i + 1}`}
@@ -668,13 +669,13 @@ function OptionsEditor({
                 {(o.saved ? o.value : optionValueFrom(o.label)) || "…"}
               </code>
             </div>
-            <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Move option ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)}>
+            <Button type="button" variant="ghost" size="icon" className="size-9" aria-label={`Move option ${i + 1} up`} disabled={i === 0} onClick={() => move(i, -1)}>
               <ArrowUp />
             </Button>
-            <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Move option ${i + 1} down`} disabled={i === options.length - 1} onClick={() => move(i, 1)}>
+            <Button type="button" variant="ghost" size="icon" className="size-9" aria-label={`Move option ${i + 1} down`} disabled={i === options.length - 1} onClick={() => move(i, 1)}>
               <ArrowDown />
             </Button>
-            <Button type="button" variant="ghost" size="icon" className="size-11 md:size-8" aria-label={`Remove option ${i + 1}`} onClick={() => onChange(options.filter((_, j) => j !== i))}>
+            <Button type="button" variant="ghost" size="icon" className="size-9" aria-label={`Remove option ${i + 1}`} onClick={() => onChange(options.filter((_, j) => j !== i))}>
               <X />
             </Button>
           </li>
@@ -683,7 +684,7 @@ function OptionsEditor({
       <Button
         type="button"
         variant="outline"
-        className="h-11 self-start md:h-9"
+        className="h-9 self-start"
         onClick={() => onChange([...options, { label: "", value: "", saved: false }])}
       >
         <Plus aria-hidden />

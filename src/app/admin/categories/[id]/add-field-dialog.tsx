@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Input } from "@/components/ui/input";
 import type { LibraryField } from "@/db/fields";
 import { fieldTypes } from "@/domain/field-types";
+import { adminTheme } from "../../admin-theme";
 import { useAdminAction } from "../../use-admin-action";
 
 // Pick a field from the shared library. A field already used by other
@@ -43,12 +44,12 @@ export function AddFieldDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button id="add-field" className="h-11 md:h-9">
+        <Button id="add-field" variant="outline" className="h-9 gap-1.5 bg-card px-3 font-medium">
           <Plus aria-hidden />
           Add field
         </Button>
       </DialogTrigger>
-      <DialogContent className="flex max-h-[85dvh] flex-col">
+      <DialogContent className={`${adminTheme} flex max-h-[85dvh] flex-col`}>
         <DialogHeader>
           <DialogTitle>Add a field</DialogTitle>
           <DialogDescription>
@@ -57,7 +58,7 @@ export function AddFieldDialog({
           </DialogDescription>
         </DialogHeader>
         <Input
-          className="h-11 shrink-0 md:h-9"
+          className="h-9 shrink-0"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search fields"
@@ -85,7 +86,7 @@ export function AddFieldDialog({
               </div>
               <Button
                 variant="outline"
-                className="h-11 md:h-8"
+                className="h-8"
                 disabled={pending}
                 aria-label={`Add ${field.label}`}
                 onClick={() => add(field.id)}
@@ -99,7 +100,7 @@ export function AddFieldDialog({
           <span className="text-sm text-muted-foreground">Not in the library?</span>
           <Button
             variant="outline"
-            className="h-11 md:h-9"
+            className="h-9"
             onClick={() => {
               setOpen(false);
               setQuery("");

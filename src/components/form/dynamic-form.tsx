@@ -30,26 +30,27 @@ export function DynamicForm({ definition }: { definition: CategoryDefinition }) 
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    // @container: the grid follows the space it gets (two columns on the sell page, one in the admin preview phone)
+    <div className="@container flex flex-col gap-6">
       {sections.map((section, i) => (
         <section key={`${section.title}-${i}`} className="flex flex-col gap-2.5">
           <h3 className="text-[13px] font-semibold tracking-[0.04em] text-muted-foreground uppercase">{section.title}</h3>
           {/* short fields pair up; wide ones (choices, long text, revealed fields) take the row */}
-          <div className="grid gap-x-3 gap-y-[18px] sm:grid-cols-2">
+          <div className="grid gap-x-3 gap-y-[18px] @lg:grid-cols-2">
             {section.fields.map((field) => {
               const id = `field-${field.key}`;
               const formField = <FormField field={field} name={`attributes.${field.key}`} id={id} />;
               if (field.visibleWhen) {
                 // A field revealed by an answer above it, and why it is here.
                 return (
-                  <div key={field.key} className="flex flex-col gap-2 rounded-2xl bg-lime-tint p-4 sm:col-span-2">
+                  <div key={field.key} className="flex flex-col gap-2 rounded-2xl bg-lime-tint p-4 @lg:col-span-2">
                     {formField}
                     <p className="text-[13px] text-[#4f524e]">{describeRule(field.visibleWhen, definition.fields, "Shown because")}.</p>
                   </div>
                 );
               }
               return (
-                <div key={field.key} className={cn(fieldInputs[field.type].wide && "sm:col-span-2")}>
+                <div key={field.key} className={cn(fieldInputs[field.type].wide && "@lg:col-span-2")}>
                   {formField}
                 </div>
               );

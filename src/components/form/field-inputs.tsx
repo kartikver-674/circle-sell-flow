@@ -4,6 +4,7 @@
 // Record<FieldType, ...>, so adding a type to FIELD_TYPES fails to compile
 // until it has an input here too.
 
+import { AlignLeft, CalendarDays, ChevronDown, CircleDot, Hash, ListChecks, ToggleLeft, Type, type LucideIcon } from "lucide-react";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,15 +31,19 @@ export type FieldInputProps = {
 
 // group: several controls (radio, checkbox), labelled by a <fieldset> and
 // <legend> instead of a <label for>. wide: takes a whole row in the form grid.
-export const fieldInputs: Record<FieldType, { Input: ComponentType<FieldInputProps>; group: boolean; wide: boolean }> = {
-  text: { Input: TextInput, group: false, wide: false },
-  textarea: { Input: TextareaInput, group: false, wide: true },
-  number: { Input: NumberInput, group: false, wide: false },
-  select: { Input: SelectInput, group: false, wide: false },
-  radio: { Input: RadioInput, group: true, wide: true },
-  multiselect: { Input: MultiselectInput, group: true, wide: true },
-  date: { Input: DateInput, group: false, wide: false },
-  boolean: { Input: BooleanInput, group: true, wide: true },
+// icon: the type's glyph in the admin's field list.
+export const fieldInputs: Record<
+  FieldType,
+  { Input: ComponentType<FieldInputProps>; group: boolean; wide: boolean; icon: LucideIcon }
+> = {
+  text: { Input: TextInput, group: false, wide: false, icon: Type },
+  textarea: { Input: TextareaInput, group: false, wide: true, icon: AlignLeft },
+  number: { Input: NumberInput, group: false, wide: false, icon: Hash },
+  select: { Input: SelectInput, group: false, wide: false, icon: ChevronDown },
+  radio: { Input: RadioInput, group: true, wide: true, icon: CircleDot },
+  multiselect: { Input: MultiselectInput, group: true, wide: true, icon: ListChecks },
+  date: { Input: DateInput, group: false, wide: false, icon: CalendarDays },
+  boolean: { Input: BooleanInput, group: true, wide: true, icon: ToggleLeft },
 };
 
 // One look for every typed control, from theme tokens: 48px and 14px radius
