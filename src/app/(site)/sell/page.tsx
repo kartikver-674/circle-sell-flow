@@ -1,9 +1,11 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { CategoryIcon } from "@/components/category-icon";
 import { listSellableCategories } from "@/server/categories";
 
-export const metadata: Metadata = { title: "Sell an item · Sell flow" };
+export const metadata: Metadata = { title: `Sell an item · ${BRAND}` };
 
 // Step 1 of selling: pick a category. Only published categories appear, so a
 // category the admin publishes shows up here with no code change.
@@ -29,9 +31,7 @@ export default async function SellPage() {
                 href={`/sell/${category.slug}`}
                 className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl border bg-card p-4 text-center transition-colors outline-none hover:border-primary hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span className="text-4xl" aria-hidden>
-                  {category.icon ?? "📦"}
-                </span>
+                <CategoryIcon name={category.icon} className="size-9" strokeWidth={1.6} />
                 <span className="font-medium">{category.name}</span>
               </Link>
             </li>

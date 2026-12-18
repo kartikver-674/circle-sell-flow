@@ -111,7 +111,7 @@ const underWarrantyIsYes: VisibleWhen = { field: "under_warranty", op: "eq", val
 const CATEGORIES: { name: string; icon: string; fields: Attach[] }[] = [
   {
     name: "Mobile Phone",
-    icon: "📱",
+    icon: "smartphone",
     fields: [
       ["brand", "Device", true],
       ["model", "Device", true],
@@ -127,7 +127,7 @@ const CATEGORIES: { name: string; icon: string; fields: Attach[] }[] = [
   },
   {
     name: "Laptop",
-    icon: "💻",
+    icon: "laptop",
     fields: [
       ["brand", "Specifications", true],
       ["model", "Specifications", true],
@@ -146,7 +146,7 @@ const CATEGORIES: { name: string; icon: string; fields: Attach[] }[] = [
   },
   {
     name: "Sofa",
-    icon: "🛋️",
+    icon: "sofa",
     fields: [
       ["material", "About the sofa", true],
       ["seating_capacity", "About the sofa", true],

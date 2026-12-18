@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,7 +14,7 @@ const loadForm = cache(getPublishedForm);
 export async function generateMetadata({ params }: PageProps<"/sell/[slug]">): Promise<Metadata> {
   await connection();
   const published = await loadForm((await params).slug);
-  return { title: published ? `Sell your ${published.categoryName.toLowerCase()} · Sell flow` : "Not found · Sell flow" };
+  return { title: published ? `Sell your ${published.categoryName.toLowerCase()} · ${BRAND}` : `Not found · ${BRAND}` };
 }
 
 // Step 2 of selling: the form for this category, built from its latest

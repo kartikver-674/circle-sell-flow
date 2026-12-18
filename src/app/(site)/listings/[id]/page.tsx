@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,7 +19,7 @@ const listedOn = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "shor
 export async function generateMetadata({ params }: PageProps<"/listings/[id]">): Promise<Metadata> {
   await connection();
   const listing = await loadListing((await params).id);
-  return { title: listing ? `${listing.title} · Sell flow` : "Not found · Sell flow" };
+  return { title: listing ? `${listing.title} · ${BRAND}` : `Not found · ${BRAND}` };
 }
 
 // The product page. Details are rendered with the category version the

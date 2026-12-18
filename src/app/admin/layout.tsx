@@ -1,8 +1,9 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 // The admin is open in this demo (no login); keep it out of search results.
-export const metadata: Metadata = { title: "Admin · Sell flow", robots: { index: false } };
+export const metadata: Metadata = { title: `Admin · ${BRAND}`, robots: { index: false } };
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (

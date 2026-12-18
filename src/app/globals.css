@@ -5,22 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Look and feel. Three decisions, all here:
-  - Accent: one deep green (hue 165). Used for primary actions, focus rings and
-    the active state only. Everything else is warm neutral (hue 90), so the
-    accent stays rare enough to mean "do this".
-  - Radius: 0.75rem. Softer than the 0.625rem default; suits product cards.
-  - Type scale: four steps, set on h1/h2/h3 below. Body text is 16px on phones
-    (inputs below 16px make iOS zoom in on focus).
-  Light mode only. Dark mode is not in scope.
+  Two looks in one app, both as CSS variables:
+  - the seller side ("Loop"): the default, on :root;
+  - the admin ("Xmatix-style chrome"): .theme-admin, set on the admin layout.
+  .theme-seller puts the seller look back inside the admin, for the preview of
+  the real seller form. Components only use the tokens below.
 */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-code);
+  --font-heading: var(--font-display);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -37,6 +34,27 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* seller extras */
+  --color-ink: var(--ink);
+  --color-control: var(--control);
+  --color-lime: var(--lime);
+  --color-lime-tint: var(--lime-tint);
+  --color-fair: var(--fair);
+  --color-error-border: var(--error-border);
+  --color-error-bg: var(--error-bg);
+  /* admin extras */
+  --color-text-2: var(--text-2);
+  --color-divider: var(--divider);
+  --color-band: var(--band);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
+  --color-nav-foreground: var(--nav-foreground);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-warning-ink: var(--warning-ink);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -46,31 +64,90 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --radius: 0.75rem;
+/* ---- the seller side: Loop ---- */
+:root,
+.theme-seller {
+  --font-body: var(--font-geist-sans);
+  --font-display: var(--font-bricolage);
+  --font-code: var(--font-geist-mono);
 
-  /* warm neutrals */
-  --background: oklch(0.985 0.004 90);
-  --foreground: oklch(0.21 0.008 90);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.008 90);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.008 90);
-  --secondary: oklch(0.955 0.006 90);
-  --secondary-foreground: oklch(0.27 0.008 90);
-  --muted: oklch(0.955 0.006 90);
-  --muted-foreground: oklch(0.52 0.01 90);
-  --border: oklch(0.91 0.008 90);
-  --input: oklch(0.88 0.008 90);
+  --background: #f4f2ec; /* ground */
+  --foreground: #16181a; /* ink */
+  --card: #ffffff;
+  --card-foreground: #16181a;
+  --popover: #ffffff;
+  --popover-foreground: #16181a;
+  --secondary: #ece9e1;
+  --secondary-foreground: #16181a;
+  --muted: #ece9e1;
+  --muted-foreground: #5f625e;
+  --border: #e3e0d7; /* hairline */
+  --input: #d9d5ca; /* input border */
+  --control: #fbfaf7; /* input background */
+  --ink: #16181a;
 
-  /* the accent: deep green */
-  --primary: oklch(0.45 0.09 165);
-  --primary-foreground: oklch(0.99 0.01 165);
-  --accent: oklch(0.955 0.03 165);
-  --accent-foreground: oklch(0.36 0.08 165);
-  --ring: oklch(0.6 0.1 165);
+  --primary: #1f5c45; /* accent */
+  --primary-foreground: #ffffff;
+  --accent: #e2ece6; /* accent tint */
+  --accent-foreground: #1f5c45;
+  --ring: #1f5c45;
+  --lime: #c9ea5a; /* Like new, Cover, logo dot */
+  --lime-tint: #eef5d6; /* selected condition, pickup callout */
+  --fair: #f1dfc4;
 
-  --destructive: oklch(0.56 0.2 27);
+  --destructive: #a3361f; /* error text */
+  --error-border: #b4432c;
+  --error-bg: #fff6f3;
+
+  --radius: 14px; /* inputs; cards use rounded-[22px], buttons and pills are fully round */
+  --button-radius: 9999px;
+  --control-height: 3rem; /* 48px inputs */
+}
+
+/* ---- the admin: Xmatix-style chrome ---- */
+.theme-admin {
+  --font-body: var(--font-archivo);
+  --font-display: var(--font-archivo);
+  --font-code: var(--font-plex-mono);
+
+  --background: #faf7f3;
+  --foreground: #211c19;
+  --text-2: #4a423d;
+  --card: #ffffff;
+  --card-foreground: #211c19;
+  --popover: #ffffff;
+  --popover-foreground: #211c19;
+  --secondary: #f2ebe3;
+  --secondary-foreground: #211c19;
+  --muted: #f2ebe3;
+  --muted-foreground: #7a716b;
+  --band: #f2ebe3; /* section band */
+  --border: #e2d9ce;
+  --divider: #ede5dc; /* row divider */
+  --input: #e2d9ce;
+  --control: #ffffff;
+
+  --primary: #a34b2a; /* Publish, icon tiles */
+  --primary-foreground: #ffffff;
+  --accent: #f7e7df;
+  --accent-foreground: #a34b2a;
+  --ring: #a34b2a;
+  --nav: #241f1d;
+  --nav-active: #3a322e;
+  --nav-foreground: #ede6df;
+  --success: #2f6f63;
+  --success-tint: #e9f2ef;
+  --success-ink: #24564d;
+  --warning: #b4791f;
+  --warning-tint: #f9f0df;
+  --warning-ink: #7a5214;
+  --destructive: #a33a2a;
+  --error-border: #a33a2a;
+  --error-bg: #fbeeeb;
+
+  --radius: 9px; /* controls; cards use rounded-[12px] */
+  --button-radius: 9px;
+  --control-height: 2.25rem;
 }
 
 @layer base {
@@ -83,17 +160,29 @@
   body {
     @apply bg-background text-base text-foreground;
   }
-  /* the type scale */
+  /* Set the font where each look begins, so its children inherit it. */
+  .theme-admin,
+  .theme-seller {
+    @apply bg-background font-sans text-foreground;
+  }
+  /* the type scale: display font for headings on the seller side */
   h1 {
-    @apply text-2xl font-semibold tracking-tight md:text-3xl;
+    @apply font-heading text-[1.75rem] leading-[1.1] font-bold tracking-tight md:text-4xl;
   }
   h2 {
-    @apply text-lg font-semibold tracking-tight;
+    @apply font-heading text-xl leading-tight font-bold tracking-tight;
   }
   h3 {
     @apply text-base font-medium;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  .theme-admin h1 {
+    @apply text-[22px] leading-tight font-semibold tracking-normal;
+  }
+  .theme-admin h2 {
+    @apply text-base font-semibold tracking-normal;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
 }
