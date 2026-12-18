@@ -1,6 +1,6 @@
 // Database setup and reset. Run through npm:
 //   npm run db:setup   create the tables on an empty database
-//   npm run db:reset   drop the tables, then create them again
+//   npm run db:reset   drop the tables, create them again, then seed
 // Both read DATABASE_URL (from .env.local when present).
 import { readFileSync } from "node:fs";
 import pg from "pg";

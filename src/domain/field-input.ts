@@ -8,6 +8,15 @@ import type { FieldConfig, FieldDefinition, Option } from "./types";
 
 export const FIELD_KEY = /^[a-z][a-z0-9_]{1,39}$/;
 
+// The stored value for an option, made from its label once and then never
+// changed: "128 GB" -> "128_gb". Labels can be edited later; values cannot.
+export function optionValueFrom(label: string): string {
+  return label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+}
+
 const optionSchema = z.object({
   value: z.string("Every option needs a value").trim().min(1, "Every option needs a value").max(60, "Option values must be at most 60 characters"),
   label: z.string("Every option needs a label").trim().min(1, "Every option needs a label").max(60, "Option labels must be at most 60 characters"),

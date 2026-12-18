@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateFieldInput } from "./field-input";
+import { optionValueFrom, validateFieldInput } from "./field-input";
 
 const storage = {
   key: "storage",
@@ -110,5 +110,14 @@ describe("validateFieldInput", () => {
     it("is accepted when valid", () => {
       expect(validateFieldInput({ ...storage, config: { defaultValue: "128_gb" } }).ok).toBe(true);
     });
+  });
+});
+
+describe("optionValueFrom", () => {
+  it("turns a label into a stable value", () => {
+    expect(optionValueFrom("128 GB")).toBe("128_gb");
+    expect(optionValueFrom("1 TB")).toBe("1_tb");
+    expect(optionValueFrom("Case or bag")).toBe("case_or_bag");
+    expect(optionValueFrom("  Leather (genuine)  ")).toBe("leather_genuine");
   });
 });
