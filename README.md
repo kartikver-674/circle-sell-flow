@@ -4,7 +4,7 @@ A take-home for Circle: a "sell a product" flow in which categories and their fi
 
 - **Live demo:** https://circle-sell-flow-five.vercel.app
 - **Admin:** https://circle-sell-flow-five.vercel.app/admin (open, no passcode; see [Trade-offs](#trade-offs))
-- **Screen recording:** [media/camera-demo.mp4](media/camera-demo.mp4) (4 min 26 s): I build the Camera category in the admin and sell a Sony camera through it.
+- **Screen recording:** [media/camera-demo.mp4](media/camera-demo.mp4) ([same video on Google Drive](https://drive.google.com/file/d/1MigV0MGMn5G9pg6LF-nqLCDhrRQYY37q/view)), 4 min 26 s: I build the Camera category in the admin and sell a Sony camera through it.
 
 ## Try this first
 
@@ -231,7 +231,9 @@ The assignment didn't say, so I decided:
 
 ## Setup
 
-Needs Node 20.9 or later and a Postgres database (I use Neon). Cloudinary is only needed for photo upload.
+Needs Node 22.18 or later (the db scripts run `.mts` files directly and read `.env.local` with `--env-file-if-exists`) and a Postgres database (I use Neon).
+
+Cloudinary is optional. Without it everything works except photo upload, and the sample listings show placeholders instead of photos.
 
 ```bash
 git clone https://github.com/kartikver-674/circle-sell-flow.git
@@ -245,9 +247,9 @@ npm run dev                  # http://localhost:3000
 | Variable | What it is |
 |---|---|
 | `DATABASE_URL` | Postgres connection string (Neon: the pooled one) |
-| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
-| `CLOUDINARY_API_KEY` | Cloudinary API key |
-| `CLOUDINARY_API_SECRET` | Cloudinary API secret, used only on the server to sign uploads |
+| `CLOUDINARY_CLOUD_NAME` | Optional. Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Optional. Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Optional. Cloudinary API secret, used only on the server to sign uploads |
 
 Other commands:
 
@@ -257,7 +259,7 @@ Other commands:
 
 ## Sample data
 
-`npm run db:reset` creates one seller, 20 fields, 3 published categories (Mobile Phone, Laptop, Sofa) and 9 listings. 8 listings have a photo; the OnePlus has none on purpose. The seed calls the same service functions as the API, so the sample data passes the same validation as real data.
+`npm run db:reset` creates one seller, 20 fields, 3 published categories (Mobile Phone, Laptop, Sofa) and 9 listings. On the live site 8 listings have a photo and the OnePlus has none on purpose. The seed photos live on my Cloudinary account, and the server only accepts photos from its own, so on any other setup the seed creates all 9 listings without photos and prints one line saying so. The seed calls the same service functions as the API, so the sample data passes the same validation as real data.
 
 The fourth category, Camera, is not in the seed. I created it by hand on the live site, to show that a new category needs no code. A reset would remove it.
 
@@ -291,4 +293,4 @@ Not tested in the repo: the React components and pages. I checked those by hand 
 
 ## Tools used
 
-I built this with Claude Code as a coding agent. The design docs, the decisions and the review of every step are mine, and I can explain any line.
+I built this with Claude Code as a coding agent. The architecture, the trade-offs and the review of every step are mine, and I can walk through any part of it.

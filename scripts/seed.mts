@@ -163,7 +163,10 @@ const CATEGORIES: { name: string; icon: string; fields: Attach[] }[] = [
 // ---- nine listings (SEED.md section 5) ----
 // Photos: one free-licence (Unsplash) photo per listing, uploaded by hand to
 // the Cloudinary folder "seed/". The first image is the cover. Listing 3 has
-// none on purpose, to show the placeholder.
+// none on purpose, to show the placeholder. The server accepts only photos
+// from its own cloud, so on any other cloud (or none) the listings are seeded
+// without photos and show the placeholder.
+const SEED_CLOUD = "gan1gptm";
 
 type SeedListing = {
   category: string;
@@ -257,6 +260,9 @@ async function seed() {
     console.log(`published ${category.name} v${version} (${category.fields.length} fields)`);
   }
 
+  const withPhotos = process.env.CLOUDINARY_CLOUD_NAME === SEED_CLOUD;
+  if (!withPhotos) console.log(`CLOUDINARY_CLOUD_NAME is not ${SEED_CLOUD}, so the sample listings get no photos`);
+
   // Through createListing, like a real seller: the sample listings pass the
   // same server-side checks. Last one first, so the homepage (newest first)
   // reads in SEED.md order.
@@ -265,7 +271,7 @@ async function seed() {
       ...published.get(listing.category),
       common: { ...listing.common, city: "Bengaluru" },
       attributes: listing.attributes,
-      images: listing.images ?? [],
+      images: withPhotos ? (listing.images ?? []) : [],
     });
   }
   console.log(`created ${LISTINGS.length} listings`);
